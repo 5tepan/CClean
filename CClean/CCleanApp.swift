@@ -5,27 +5,28 @@ import UniformTypeIdentifiers
 struct CCleanApp: App {
     var body: some Scene {
         Window("CClean", id: "main") {
-            ScanView()
+            ScanView(scanner: FolderScanner())
                 .frame(minWidth: 560, minHeight: 420)
         }
         .defaultSize(width: 720, height: 520)
     }
 }
 
+@MainActor
 private struct ScanView: View {
     @State private var showsFolderPicker = false
-    @State private var folder: URL?
-    @State private var report: ScanReport?
-    @State private var error: String?
-    @State private var scan: Task<ScanReport, Error>?
-    @State private var isCancelling = false
+    @State private var model: FolderScanModel
+
+    init(scanner: any FolderScanning) {
+        _model = State(initialValue: FolderScanModel(scanner: scanner))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Анализ папки").font(.title2.bold())
-                    if let folder {
+                    if let folder = model.folder {
                         Text(folder.path)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -35,12 +36,9 @@ private struct ScanView: View {
                     }
                 }
                 Spacer()
-                if let scan {
-                    Button(isCancelling ? "Останавливается…" : "Отменить") {
-                        isCancelling = true
-                        scan.cancel()
-                    }
-                    .disabled(isCancelling)
+                if case .scanning(let isCancelling) = model.phase {
+                    Button(isCancelling ? "Останавливается…" : "Отменить", action: model.cancel)
+                        .disabled(isCancelling)
                 } else {
                     Button("Выбрать папку…") { showsFolderPicker = true }
                         .buttonStyle(.borderedProminent)
@@ -50,16 +48,19 @@ private struct ScanView: View {
 
             Divider()
 
-            if scan != nil {
+            switch model.phase {
+            case .idle:
+                ContentUnavailableView(
+                    "Выберите папку для анализа",
+                    systemImage: "folder",
+                    description: Text(
+                        "Например, ~/Library/Caches. CClean покажет размеры файлов и папок. Ваши данные останутся на месте."
+                    )
+                )
+            case .scanning:
                 ProgressView("Чтение размеров файлов…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let error {
-                ContentUnavailableView(
-                    "Не удалось прочитать папку",
-                    systemImage: "exclamationmark.triangle",
-                    description: Text(error)
-                )
-            } else if let report {
+            case .finished(let report):
                 Text("Размер файлов · \(report.totalBytes.formatted(.byteCount(style: .file)))")
                     .font(.headline)
                 if report.hasUnreadableItems {
@@ -78,11 +79,11 @@ private struct ScanView: View {
                         .width(130)
                     }
                 }
-            } else {
+            case .failed(let message):
                 ContentUnavailableView(
-                    "Выберите папку для анализа",
-                    systemImage: "folder",
-                    description: Text("Например, ~/Library/Caches. CClean покажет размеры файлов и папок. Ваши данные останутся на месте.")
+                    "Не удалось прочитать папку",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text(message)
                 )
             }
         }
@@ -90,35 +91,11 @@ private struct ScanView: View {
         .fileImporter(isPresented: $showsFolderPicker, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let folder):
-                startScan(folder)
+                model.start(folder)
             case .failure(let error):
-                self.error = error.localizedDescription
+                model.pickerFailed(error)
             }
         }
-        .onDisappear { scan?.cancel() }
-    }
-
-    private func startScan(_ folder: URL) {
-        self.folder = folder
-        report = nil
-        error = nil
-
-        let scan = Task.detached(priority: .userInitiated) { try FolderScanner.scan(folder) }
-        self.scan = scan
-
-        Task {
-            defer {
-                self.scan = nil
-                isCancelling = false
-            }
-            do {
-                let result = try await scan.value
-                if !scan.isCancelled { report = result }
-            } catch is CancellationError {
-                return
-            } catch {
-                if !scan.isCancelled { self.error = error.localizedDescription }
-            }
-        }
+        .onDisappear(perform: model.cancel)
     }
 }

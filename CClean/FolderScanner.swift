@@ -1,21 +1,37 @@
 import Foundation
+import os
 
-struct ScanReport: Sendable {
-    struct Entry: Identifiable, Sendable {
-        var id: String { name }
-        let name: String
-        let bytes: Int64
+struct FolderScanner: FolderScanning {
+    private static let queue = DispatchQueue(label: "dev.5tepan.cclean.folder-scan", qos: .userInitiated)
+
+    func scan(_ folder: URL) async throws -> ScanReport {
+        let cancelled = OSAllocatedUnfairLock(initialState: false)
+        let report: ScanReport = try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            return try await withCheckedThrowingContinuation { continuation in
+                // FileManager traversal is synchronous. Keep it off Swift's cooperative executor.
+                Self.queue.async {
+                    continuation.resume(
+                        with: Result {
+                            try Self.scanContents(of: folder, cancelled: cancelled)
+                        })
+                }
+            }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
+        }
+        try Task.checkCancellation()
+        return report
     }
 
-    let entries: [Entry]
-    let totalBytes: Int64
-    let hasUnreadableItems: Bool
-}
+    private static func scanContents(of folder: URL, cancelled: OSAllocatedUnfairLock<Bool>) throws -> ScanReport {
+        func checkCancellation() throws {
+            if cancelled.withLock({ $0 }) {
+                throw CancellationError()
+            }
+        }
 
-enum FolderScanner {
-    static func scan(_ folder: URL) throws -> ScanReport {
-        try Task.checkCancellation()
-
+        try checkCancellation()
         let hasAccess = folder.startAccessingSecurityScopedResource()
         defer {
             if hasAccess { folder.stopAccessingSecurityScopedResource() }
@@ -29,26 +45,28 @@ enum FolderScanner {
 
         var hasUnreadableItems = false
         var rootError: Error?
-        guard let enumerator = FileManager.default.enumerator(
-            at: folder,
-            includingPropertiesForKeys: Array(keys),
-            options: [],
-            errorHandler: { url, error in
-                if url.standardizedFileURL.path == folder.standardizedFileURL.path {
-                    rootError = error
-                    return false
+        guard
+            let enumerator = FileManager.default.enumerator(
+                at: folder,
+                includingPropertiesForKeys: Array(keys),
+                options: [],
+                errorHandler: { url, error in
+                    if url.standardizedFileURL.path == folder.standardizedFileURL.path {
+                        rootError = error
+                        return false
+                    }
+                    hasUnreadableItems = true
+                    return true
                 }
-                hasUnreadableItems = true
-                return true
-            }
-        ) else {
+            )
+        else {
             throw CocoaError(.fileReadUnknown)
         }
 
         var sizes: [String: Int64] = [:]
         var topLevelName = ""
         for case let url as URL in enumerator {
-            try Task.checkCancellation()
+            try checkCancellation()
             do {
                 let values = try url.resourceValues(forKeys: keys)
                 if values.isSymbolicLink == true {
@@ -72,7 +90,7 @@ enum FolderScanner {
             }
         }
 
-        try Task.checkCancellation()
+        try checkCancellation()
         if let rootError { throw rootError }
         return ScanReport(
             entries: sizes.map { ScanReport.Entry(name: $0.key, bytes: $0.value) }.sorted {

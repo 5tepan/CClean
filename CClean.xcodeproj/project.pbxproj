@@ -9,12 +9,17 @@
 /* Begin PBXBuildFile section */
 		ADF1E57077CF75DA157F2A1D /* CCleanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1364E2838FA97AA886096B1B /* CCleanApp.swift */; };
 		CADB8F36A82646406C67CA33 /* FolderScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8DC4D4721B9FB9E8FE3433 /* FolderScanner.swift */; };
+		472E6022637C4BECAB08361B /* FolderScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */; };
+		61A05E217FD047DFA3C6C7AF /* ScanReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1364E2838FA97AA886096B1B /* CCleanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CCleanApp.swift; sourceTree = "<group>"; };
 		6C8DC4D4721B9FB9E8FE3433 /* FolderScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderScanner.swift; sourceTree = "<group>"; };
 		A1F76DF9C4298E986687BA73 /* CClean.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		27BC814E498640DC93EA76E0 /* CClean.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CClean.xcconfig; sourceTree = "<group>"; };
+		3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanReport.swift; sourceTree = "<group>"; };
+		8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderScanModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -22,6 +27,7 @@
 			isa = PBXGroup;
 			children = (
 				B0A54C2B4FC33897CDAE2482 /* CClean */,
+				27BC814E498640DC93EA76E0 /* CClean.xcconfig */,
 				F0A3FD1C2B02D8AA6DB877BA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -30,7 +36,9 @@
 			isa = PBXGroup;
 			children = (
 				1364E2838FA97AA886096B1B /* CCleanApp.swift */,
+				8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */,
 				6C8DC4D4721B9FB9E8FE3433 /* FolderScanner.swift */,
+				3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */,
 			);
 			path = CClean;
 			sourceTree = "<group>";
@@ -99,7 +107,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADF1E57077CF75DA157F2A1D /* CCleanApp.swift in Sources */,
+				472E6022637C4BECAB08361B /* FolderScanModel.swift in Sources */,
 				CADB8F36A82646406C67CA33 /* FolderScanner.swift in Sources */,
+				61A05E217FD047DFA3C6C7AF /* ScanReport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -151,33 +161,19 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
 		2317DEA1D80AA7CE0953EC47 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 27BC814E498640DC93EA76E0 /* CClean.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = CClean/CClean.entitlements;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.5tepan.cclean;
-				SDKROOT = macosx;
-				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -232,7 +228,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -240,26 +235,13 @@
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
 		B2A05F0DD4B11F3ADECEF295 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 27BC814E498640DC93EA76E0 /* CClean.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = CClean/CClean.entitlements;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.5tepan.cclean;
-				SDKROOT = macosx;
-				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
