@@ -2,12 +2,27 @@ import Foundation
 
 struct ScanReport: Sendable {
     struct Entry: Identifiable, Sendable {
-        enum Category: String, Sendable {
-            case folder = "Папка"
-            case file = "Файл"
-            case link = "Ссылка"
-            case other = "Другой тип"
-            case unknown = "Не определено"
+        enum Category: Sendable {
+            case folder, file, link, other, unknown
+
+            var title: LocalizedStringResource {
+                switch self {
+                case .folder: "Folder"
+                case .file: "File"
+                case .link: "Link"
+                case .other: "Special Item"
+                case .unknown: "Unknown"
+                }
+            }
+
+            var symbol: String {
+                switch self {
+                case .folder: "folder"
+                case .file: "doc"
+                case .link: "link"
+                case .other, .unknown: "questionmark.square.dashed"
+                }
+            }
         }
 
         enum Status: Sendable {
@@ -15,10 +30,10 @@ struct ScanReport: Sendable {
             case partial
             case skipped(SkipReason)
 
-            var title: String {
+            var title: LocalizedStringResource {
                 switch self {
-                case .counted: "Учтено"
-                case .partial: "Учтено частично"
+                case .counted: "Counted"
+                case .partial: "Partially Counted"
                 case .skipped(let reason): reason.title
                 }
             }
@@ -32,15 +47,30 @@ struct ScanReport: Sendable {
         let status: Status
     }
 
-    enum SkipReason: String, CaseIterable, Sendable {
-        case accessDenied = "Нет доступа"
-        case unavailable = "Не удалось прочитать"
-        case dataless = "Не загружено из облака"
-        case symbolicLink = "Символическая ссылка"
-        case otherVolume = "Другой том"
-        case unsupported = "Особый тип файла"
+    enum SkipReason: CaseIterable, Sendable {
+        case accessDenied, unavailable, dataless, symbolicLink, otherVolume, unsupported
 
-        var title: String { rawValue }
+        var title: LocalizedStringResource {
+            switch self {
+            case .accessDenied: "Access Denied"
+            case .unavailable: "Could Not Read"
+            case .dataless: "Cloud Only"
+            case .symbolicLink: "Symbolic Link"
+            case .otherVolume: "Another Volume"
+            case .unsupported: "Unsupported File Type"
+            }
+        }
+
+        var explanation: LocalizedStringResource {
+            switch self {
+            case .accessDenied: "macOS did not allow access to this item."
+            case .unavailable: "The scan could not read this item's metadata."
+            case .dataless: "This item is stored in the cloud. The scan does not download files."
+            case .symbolicLink: "The scan skips symbolic links and does not follow their targets."
+            case .otherVolume: "The scan stays on the volume of the selected folder."
+            case .unsupported: "The scan counts regular files and folders."
+            }
+        }
 
         var affectsCompleteness: Bool {
             switch self {
@@ -90,11 +120,11 @@ enum FolderScanError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .accessDenied: "macOS не дала доступ к этой папке."
-        case .dataless: "Папка не загружена на этот Mac. Анализ не запрашивает загрузку."
-        case .notDirectory: "Выберите папку напрямую, без символической ссылки."
-        case .cannotPreventDownload: "Не удалось включить защиту от автоматической загрузки из облака."
-        case .sizeOutOfRange: "Общий размер файлов превышает диапазон подсчёта."
+        case .accessDenied: String(localized: "macOS did not allow access to this folder.")
+        case .dataless: String(localized: "This folder is stored in the cloud. The scan does not download folders.")
+        case .notDirectory: String(localized: "Select a folder directly, without using a symbolic link.")
+        case .cannotPreventDownload: String(localized: "Could not prevent automatic downloads from the cloud.")
+        case .sizeOutOfRange: String(localized: "The total size is too large to calculate.")
         }
     }
 }

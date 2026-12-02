@@ -1,0 +1,296 @@
+import SwiftUI
+
+struct ScanWelcomeView: View {
+    let pickFolder: () -> Void
+
+    var body: some View {
+        VStack(spacing: 22) {
+            Image(systemName: "folder")
+                .font(.system(size: 43, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 90, height: 90)
+                .background(Color.accentColor.opacity(0.13), in: .rect(cornerRadius: 24))
+                .accessibilityHidden(true)
+
+            VStack(spacing: 9) {
+                Text("See What Takes Up Space")
+                    .font(.system(.largeTitle, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Choose a folder to see the sizes of its files and subfolders.")
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+
+            Button("Choose Folder…", action: pickFolder)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+
+            Label("Scans run locally with read-only access.", systemImage: "lock")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct ScanSummaryView: View {
+    @Environment(\.locale) private var locale
+
+    let folder: URL?
+    let progress: ScanReport.Progress
+    let scanning: Bool
+    let cancelling: Bool
+    let cancelled: Bool
+    let showSkips: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 24) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: folder?.lastPathComponent ?? "/")
+                        .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .lineLimit(1)
+                    if let folder {
+                        Text(verbatim: folder.path(percentEncoded: false))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .textSelection(.enabled)
+                    }
+                }
+                Spacer(minLength: 4)
+                metric("Logical Size", progress.totalBytes.formatted(.byteCount(style: .file).locale(locale)))
+                metric("Files Counted", progress.fileCount.formatted(.number.locale(locale)))
+                if progress.skipCount > 0 {
+                    Button(action: showSkips) {
+                        Label("Skipped: \(progress.skipCount)", systemImage: "info.circle")
+                    }
+                    .fixedSize()
+                    .padding(.top, 6)
+                }
+            }
+
+            if scanning {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                        .accessibilityLabel("Scan Progress")
+                    if cancelling {
+                        Text("Stopping Scan…")
+                    } else {
+                        Text("Scanning…")
+                        if let currentItem = progress.currentItem {
+                            Text(verbatim: currentItem)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                }
+            }
+
+            if cancelled {
+                Label("Scan stopped. The report shows the results collected so far.", systemImage: "stop.circle")
+                    .foregroundStyle(.secondary)
+            } else if progress.incompleteCount > 0 {
+                Label(
+                    "Some items could not be counted. See skipped items for details.",
+                    systemImage: "exclamationmark.triangle"
+                )
+                .foregroundStyle(.secondary)
+            }
+
+            if progress.repeatedHardLinks > 0 {
+                Text("Each hard link counts as a separate path. Logical size may exceed disk usage.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func metric(_ title: LocalizedStringResource, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(verbatim: value)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct ScanResultsTable: View {
+    @Environment(\.locale) private var locale
+
+    let entries: [ScanReport.Entry]
+    @Binding var selection: URL?
+    let reveal: (URL) -> Void
+
+    var body: some View {
+        Table(entries, selection: $selection) {
+            TableColumn("Name", value: \.name)
+                .width(min: 140, ideal: 230)
+            TableColumn("Type") { entry in
+                Text(entry.category.title)
+            }
+            .width(92)
+            TableColumn("Size") { entry in
+                Text(verbatim: entry.bytes?.formatted(.byteCount(style: .file).locale(locale)) ?? "—")
+                    .monospacedDigit()
+            }
+            .width(81)
+            TableColumn("Status") { entry in
+                Text(entry.status.title)
+                    .help(Text(entry.status.title))
+            }
+            .width(min: 155, ideal: 175)
+        }
+        .alternatingRowBackgrounds(.disabled)
+        .accessibilityLabel("Scan Results")
+        .contextMenu(forSelectionType: URL.self) { ids in
+            if let item = ids.first {
+                Button("Show in Finder") { reveal(item) }
+            }
+        }
+    }
+}
+
+struct ScanDetailsView: View {
+    @Environment(\.locale) private var locale
+
+    let entry: ScanReport.Entry?
+    let reveal: (URL) -> Void
+
+    var body: some View {
+        Group {
+            if let entry {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Label {
+                            Text(verbatim: entry.name)
+                                .lineLimit(2)
+                                .textSelection(.enabled)
+                        } icon: {
+                            Image(systemName: entry.category.symbol)
+                                .foregroundStyle(Color.accentColor)
+                        }
+                        .font(.title3.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+
+                        Divider()
+                        detail("Type", value: Text(entry.category.title))
+                        detail(
+                            "Logical Size",
+                            value: Text(
+                                verbatim: entry.bytes?.formatted(.byteCount(style: .file).locale(locale)) ?? "—"))
+                        detail("Location", value: Text(verbatim: entry.url.path(percentEncoded: false)))
+                        detail("Status", value: Text(entry.status.title))
+
+                        switch entry.status {
+                        case .counted:
+                            Text("Included in the size report. The scan only reads file information.")
+                        case .partial:
+                            Label(
+                                "Some items inside this folder could not be counted.",
+                                systemImage: "exclamationmark.triangle")
+                        case .skipped(let reason):
+                            Label {
+                                Text(reason.explanation)
+                            } icon: {
+                                Image(systemName: "info.circle")
+                            }
+                        }
+
+                        Button {
+                            reveal(entry.url)
+                        } label: {
+                            Label("Show in Finder", systemImage: "arrow.up.forward.app")
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                }
+            } else {
+                ContentUnavailableView(
+                    "Select an Item",
+                    systemImage: "sidebar.right",
+                    description: Text("See its location, size, and scan status.")
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: .controlBackgroundColor))
+    }
+
+    private func detail(_ name: LocalizedStringResource, value: Text) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            value.textSelection(.enabled)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct SkipDetailsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let report: ScanReport
+
+    var body: some View {
+        let progress = report.progress
+        let examples = report.skippedItems
+
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Skipped Items")
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+
+            Grid(alignment: .leading) {
+                ForEach(ScanReport.SkipReason.allCases, id: \.self) { reason in
+                    if let count = progress.skips[reason] {
+                        GridRow {
+                            Text(reason.title)
+                            Text(count, format: .number)
+                                .monospacedDigit()
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+
+            if !examples.isEmpty {
+                if progress.skipCount > examples.count {
+                    Text("Showing the first \(examples.count) of \(progress.skipCount).")
+                        .foregroundStyle(.secondary)
+                }
+                List(Array(examples.enumerated()), id: \.offset) { _, item in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.reason.title)
+                        Text(verbatim: item.url.path(percentEncoded: false))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                }
+                .frame(minHeight: 180)
+            }
+            HStack {
+                Spacer()
+                Button("Close") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 520, idealHeight: 460)
+    }
+}

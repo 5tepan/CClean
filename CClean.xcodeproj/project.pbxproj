@@ -11,6 +11,11 @@
 		CADB8F36A82646406C67CA33 /* FolderScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8DC4D4721B9FB9E8FE3433 /* FolderScanner.swift */; };
 		472E6022637C4BECAB08361B /* FolderScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */; };
 		61A05E217FD047DFA3C6C7AF /* ScanReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */; };
+		340286FBE7D7473EB658B0B1 /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C662B8307564B64B53121BC /* ScanView.swift */; };
+		56C960430E494F22BA34F938 /* ScanComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1B89FD334B4425991BC07D /* ScanComponents.swift */; };
+		1EBACD21F9B3490CAEAB986A /* DesignPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0797EEB82EC048A9843F01EE /* DesignPreviews.swift */; };
+		A63AC7056338476D80D8AC26 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6566828BDDEF42F396FF7473 /* Localizable.xcstrings */; };
+		CC47B6545B2542C293E06525 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +25,11 @@
 		27BC814E498640DC93EA76E0 /* CClean.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CClean.xcconfig; sourceTree = "<group>"; };
 		3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanReport.swift; sourceTree = "<group>"; };
 		8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderScanModel.swift; sourceTree = "<group>"; };
+		3C662B8307564B64B53121BC /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		BB1B89FD334B4425991BC07D /* ScanComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanComponents.swift; sourceTree = "<group>"; };
+		0797EEB82EC048A9843F01EE /* DesignPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviews.swift; sourceTree = "<group>"; };
+		6566828BDDEF42F396FF7473 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -39,6 +49,11 @@
 				8C1869E1E9B043CA99B54B19 /* FolderScanModel.swift */,
 				6C8DC4D4721B9FB9E8FE3433 /* FolderScanner.swift */,
 				3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */,
+				3C662B8307564B64B53121BC /* ScanView.swift */,
+				BB1B89FD334B4425991BC07D /* ScanComponents.swift */,
+				0797EEB82EC048A9843F01EE /* DesignPreviews.swift */,
+				6566828BDDEF42F396FF7473 /* Localizable.xcstrings */,
+				40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */,
 			);
 			path = CClean;
 			sourceTree = "<group>";
@@ -59,6 +74,7 @@
 			buildConfigurationList = 398C5D477CA9133ABBE7F5E1 /* Build configuration list for PBXNativeTarget "CClean" */;
 			buildPhases = (
 				A2ED6B658550D4E83EEB4D01 /* Sources */,
+				06B6B0457C904327A8E0E546 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -88,6 +104,7 @@
 			knownRegions = (
 				Base,
 				en,
+				ru,
 			);
 			mainGroup = 03048B2BAD52E44ED098521F;
 			minimizedProjectReferenceProxies = 1;
@@ -101,6 +118,18 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		06B6B0457C904327A8E0E546 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A63AC7056338476D80D8AC26 /* Localizable.xcstrings in Resources */,
+				CC47B6545B2542C293E06525 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A2ED6B658550D4E83EEB4D01 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -110,6 +139,9 @@
 				472E6022637C4BECAB08361B /* FolderScanModel.swift in Sources */,
 				CADB8F36A82646406C67CA33 /* FolderScanner.swift in Sources */,
 				61A05E217FD047DFA3C6C7AF /* ScanReport.swift in Sources */,
+				340286FBE7D7473EB658B0B1 /* ScanView.swift in Sources */,
+				56C960430E494F22BA34F938 /* ScanComponents.swift in Sources */,
+				1EBACD21F9B3490CAEAB986A /* DesignPreviews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

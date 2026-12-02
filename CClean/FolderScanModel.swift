@@ -10,13 +10,19 @@ final class FolderScanModel {
         case scanning(cancelling: Bool)
         case finished
         case cancelled
-        case failed(title: String, message: String)
+        case failed(title: LocalizedStringResource, message: String)
     }
 
-    enum SortOrder: String, CaseIterable {
-        case largestFirst = "Сначала крупные"
-        case smallestFirst = "Сначала мелкие"
-        case name = "По имени"
+    enum SortOrder: CaseIterable {
+        case largestFirst, smallestFirst, name
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .largestFirst: "Largest First"
+            case .smallestFirst: "Smallest First"
+            case .name: "By Name"
+            }
+        }
     }
 
     private static let logger = Logger(
@@ -28,11 +34,18 @@ final class FolderScanModel {
     private(set) var folder: URL?
     private(set) var report = ScanReport()
     private(set) var sortOrder: SortOrder = .largestFirst
+    private(set) var searchText = ""
     var isSorting: Bool { sortTask != nil }
+    var isSearching: Bool { searchTask != nil }
+    var visibleEntries: [ScanReport.Entry] { query.isEmpty ? report.entries : matches }
+
+    private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var matches: [ScanReport.Entry] = []
 
     private let scanner: any FolderScanning
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     private var sortTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
 
     init(scanner: any FolderScanning) {
         self.scanner = scanner
@@ -42,6 +55,10 @@ final class FolderScanModel {
         guard scanTask == nil else { return }
         sortTask?.cancel()
         sortTask = nil
+        searchTask?.cancel()
+        searchTask = nil
+        searchText = ""
+        matches = []
         self.folder = folder
         report = ScanReport()
         phase = .scanning(cancelling: false)
@@ -55,6 +72,7 @@ final class FolderScanModel {
                     self?.report.entries.append(contentsOf: batch.entries)
                     self?.report.progress = batch.progress
                     self?.report.skippedItems.append(contentsOf: batch.skippedItems)
+                    if !batch.entries.isEmpty { self?.updateMatches() }
                 }
             } catch is CancellationError {
                 outcome = .cancelled
@@ -84,6 +102,44 @@ final class FolderScanModel {
         if scanTask == nil { sortEntries() }
     }
 
+    func setSearchText(_ text: String) {
+        guard searchText != text else { return }
+        let previousQuery = query
+        searchText = text
+        guard query != previousQuery else { return }
+        matches = []
+        updateMatches()
+    }
+
+    private func updateMatches() {
+        searchTask?.cancel()
+        let query = query
+        guard !query.isEmpty, !report.entries.isEmpty else {
+            searchTask = nil
+            return
+        }
+
+        let entries = report.entries
+        searchTask = Task { [weak self] in
+            guard
+                let matches = try? await Self.matchingEntries(entries, query: query),
+                !Task.isCancelled
+            else { return }
+            self?.matches = matches
+            self?.searchTask = nil
+        }
+    }
+
+    @concurrent
+    private static func matchingEntries(_ entries: [ScanReport.Entry], query: String) async throws
+        -> [ScanReport.Entry]
+    {
+        try entries.filter {
+            try Task.checkCancellation()
+            return $0.name.localizedStandardContains(query)
+        }
+    }
+
     func pickerFailed(_ error: any Error) {
         let details = error as NSError
         guard scanTask == nil, !(details.domain == NSCocoaErrorDomain && details.code == NSUserCancelledError) else {
@@ -108,6 +164,7 @@ final class FolderScanModel {
             else { return }
             self?.report.entries = sorted
             self?.sortTask = nil
+            self?.updateMatches()
         }
     }
 
@@ -130,11 +187,11 @@ final class FolderScanModel {
     }
 
     private static func failurePhase(_ error: any Error) -> Phase {
-        let title: String
+        let title: LocalizedStringResource
         switch error as? FolderScanError {
-        case .accessDenied: title = "Доступ к папке ограничен"
-        case .dataless: title = "Папка находится в облаке"
-        default: title = "Не удалось прочитать папку"
+        case .accessDenied: title = "Folder Access Is Restricted"
+        case .dataless: title = "Folder Is Stored in the Cloud"
+        default: title = "Could Not Read Folder"
         }
         return .failed(title: title, message: error.localizedDescription)
     }
