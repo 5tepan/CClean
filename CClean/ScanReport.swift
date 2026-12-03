@@ -106,7 +106,7 @@ struct ScanReport: Sendable {
         let skippedItems: [SkippedItem]
     }
 
-    struct Snapshot: Sendable {
+    struct Snapshot: Codable, Sendable {
         let totalBytes: Int64
         let fileCount: Int
         let date: Date

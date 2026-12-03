@@ -12,6 +12,7 @@ struct ScanView: View {
     @State private var showsOverview = false
     @State private var showsDuplicates = false
     @State private var showsAppData = false
+    @State private var showsHistory = false
     @State private var selection: URL?
     @State private var model: FolderScanModel
     @FocusState private var searchFocused: Bool
@@ -19,7 +20,7 @@ struct ScanView: View {
 
     init(scanner: any FolderScanning, initialFolder: URL? = nil) {
         self.initialFolder = initialFolder
-        _model = State(initialValue: FolderScanModel(scanner: scanner))
+        _model = State(initialValue: FolderScanModel(scanner: scanner, historyStore: .local))
     }
 
     var body: some View {
@@ -96,6 +97,9 @@ struct ScanView: View {
                 AppDataReviewView(folder: folder, home: Self.home, reveal: reveal)
             }
         }
+        .sheet(isPresented: $showsHistory) {
+            ScanHistoryView(model: model)
+        }
         .onChange(of: model.searchText) { _, _ in selection = nil }
         .task {
             if let initialFolder, model.folder == nil { startScan(initialFolder) }
@@ -115,7 +119,11 @@ struct ScanView: View {
             rescan: { rescan() },
             find: { focusSearch() },
             reveal: { if let selection { reveal(selection) } },
-            diagnostics: { showsDiagnostics = true }
+            diagnostics: { showsDiagnostics = true },
+            history: {
+                model.refreshHistory()
+                showsHistory = true
+            }
         )
     }
 

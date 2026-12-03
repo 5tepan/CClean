@@ -72,6 +72,7 @@ struct ScanMenuActions {
     let find: @MainActor () -> Void
     let reveal: @MainActor () -> Void
     let diagnostics: @MainActor () -> Void
+    let history: @MainActor () -> Void
 }
 
 private struct ScanMenuKey: FocusedValueKey {
@@ -88,6 +89,7 @@ extension FocusedValues {
 @MainActor
 private struct ScanMenu: Commands {
     @FocusedValue(\.scanActions) private var actions
+    @Environment(\.openURL) private var openURL
     #if DEBUG
         @Environment(\.openWindow) private var openWindow
     #endif
@@ -110,8 +112,13 @@ private struct ScanMenu: Commands {
                 .disabled(actions?.canReveal != true)
         }
         CommandGroup(after: .help) {
+            Button("Scan History…") { actions?.history() }
+                .disabled(actions == nil)
             Button("Preview Diagnostic Report…") { actions?.diagnostics() }
                 .disabled(actions == nil)
+            Button("Check for Updates on GitHub…") {
+                openURL(URL(string: "https://github.com/5tepan/CClean/releases")!)
+            }
         }
         #if DEBUG
             CommandGroup(after: .help) {

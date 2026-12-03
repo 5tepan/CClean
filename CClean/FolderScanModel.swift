@@ -51,6 +51,8 @@ final class FolderScanModel {
     private(set) var searchText = ""
     private(set) var largestFolders: [ScanReport.Entry] = []
     private(set) var previousScan: ScanReport.Snapshot?
+    private(set) var history = ScanHistory.Contents()
+    private(set) var historyError: String?
     var isSorting: Bool { sortTask != nil }
     var isSearching: Bool { searchTask != nil }
     var visibleEntries: [ScanReport.Entry] { query.isEmpty ? report.entries : matches }
@@ -59,13 +61,16 @@ final class FolderScanModel {
     private var matches: [ScanReport.Entry] = []
 
     private let scanner: any FolderScanning
+    private let historyStore: ScanHistory?
     @ObservationIgnored private var scanTask: Task<Void, Never>?
-    @ObservationIgnored private var recentScans: [(folder: URL, snapshot: ScanReport.Snapshot)] = []
+    @ObservationIgnored private var recentScans: [ScanHistory.Record] = []
     private var sortTask: Task<Void, Never>?
     private var searchTask: Task<Void, Never>?
 
-    init(scanner: any FolderScanning) {
+    init(scanner: any FolderScanning, historyStore: ScanHistory? = nil) {
         self.scanner = scanner
+        self.historyStore = historyStore
+        refreshHistory()
     }
 
     func start(_ folder: URL) {
@@ -77,8 +82,11 @@ final class FolderScanModel {
         searchText = ""
         matches = []
         largestFolders = []
-        let folderKey = folder.standardizedFileURL
-        previousScan = recentScans.first { $0.folder == folderKey }?.snapshot
+        refreshHistory()
+        let folderKey = ScanHistory.key(for: folder)
+        let local = recentScans.first { $0.folderKey == folderKey }?.snapshot
+        let saved = history.records.first { $0.folderKey == folderKey }?.snapshot
+        previousScan = [local, saved].compactMap { $0 }.max { $0.date < $1.date }
         self.folder = folder
         report = ScanReport()
         phase = .scanning(cancelling: false)
@@ -110,18 +118,64 @@ final class FolderScanModel {
             phase = Task.isCancelled ? .cancelled : outcome
             scanTask = nil
             if case .finished = phase, report.progress.incompleteCount == 0 {
-                recentScans.removeAll { $0.folder == folderKey }
-                recentScans.insert(
-                    (
-                        folderKey,
-                        .init(totalBytes: report.progress.totalBytes, fileCount: report.progress.fileCount, date: .now)
-                    ),
-                    at: 0
+                remember(
+                    .init(
+                        folder: folder,
+                        snapshot: .init(
+                            totalBytes: report.progress.totalBytes, fileCount: report.progress.fileCount, date: .now)
+                    )
                 )
-                if recentScans.count > 25 { recentScans.removeLast() }
             }
             if case .failed = phase { return }
             sortEntries()
+        }
+    }
+
+    func refreshHistory() {
+        guard let historyStore else { return }
+        do {
+            history = try historyStore.load()
+            historyError = nil
+        } catch {
+            history = .init()
+            historyError = error.localizedDescription
+        }
+    }
+
+    func setKeepsHistory(_ enabled: Bool) {
+        changeHistory { $0.enabled = enabled }
+    }
+
+    func clearHistory() {
+        recentScans.removeAll()
+        previousScan = nil
+        changeHistory(resettingInvalidContents: true) { $0.records.removeAll() }
+    }
+
+    private func remember(_ record: ScanHistory.Record) {
+        recentScans.removeAll { $0.folderKey == record.folderKey }
+        recentScans.insert(record, at: 0)
+        if recentScans.count > ScanHistory.limit { recentScans.removeLast() }
+
+        if history.enabled {
+            changeHistory { history in
+                guard history.enabled else { return }
+                history.records.insert(record, at: 0)
+                if history.records.count > ScanHistory.limit { history.records.removeLast() }
+            }
+        }
+    }
+
+    private func changeHistory(
+        resettingInvalidContents: Bool = false,
+        _ change: (inout ScanHistory.Contents) -> Void
+    ) {
+        guard let historyStore else { return }
+        do {
+            history = try historyStore.update(resettingInvalidContents: resettingInvalidContents, change)
+            historyError = nil
+        } catch {
+            historyError = error.localizedDescription
         }
     }
 

@@ -584,3 +584,64 @@ struct AppDataReviewView: View {
         }
     }
 }
+
+struct ScanHistoryView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmsClear = false
+    let model: FolderScanModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Scan History").font(.title2.bold())
+            Toggle(
+                "Save Scan History on This Mac",
+                isOn: Binding(get: { model.history.enabled }, set: { model.setKeepsHistory($0) })
+            )
+            Text("Keep the last 25 complete scans. Each record contains the folder name, time, size, and file count.")
+                .foregroundStyle(.secondary)
+            if let error = model.historyError {
+                Label {
+                    Text(verbatim: error)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle")
+                }
+            }
+
+            if model.history.records.isEmpty {
+                Text("No saved scans.").foregroundStyle(.secondary)
+            } else {
+                List(model.history.records) { record in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(verbatim: record.folderName).lineLimit(1)
+                            Text(record.snapshot.date, format: .dateTime.year().month().day().hour().minute())
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(record.snapshot.totalBytes.formatted(.byteCount(style: .file)))
+                            .monospacedDigit()
+                        Text("Files: \(record.snapshot.fileCount)")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(minHeight: 240)
+            }
+
+            HStack {
+                Button("Clear Scan History…") { confirmsClear = true }
+                Spacer()
+                Button("Close") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 520)
+        .confirmationDialog("Clear Scan History?", isPresented: $confirmsClear, titleVisibility: .visible) {
+            Button("Clear Scan History", role: .destructive) { model.clearHistory() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This clears saved scans and the comparison for this session. Your files stay in place.")
+        }
+    }
+}

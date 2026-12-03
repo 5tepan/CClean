@@ -5,6 +5,7 @@
 - Added a largest-folder overview, comparison with a prior complete scan, and read-only duplicate checking by file contents.
 - Recognize the Xcode module cache and SwiftPM repository cache in the analyzer and explain their recovery cost. The Debug Trash lab applies saved sample exclusions during review and transfer.
 - Added read-only app data review by bundle identifier, with separate explanations for shared folders and name-only matches.
+- Added optional local scan history with a clear-history action and a manual link to updates on GitHub.
 
 ## 0.1.0 — 2026-12-03
 

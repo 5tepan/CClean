@@ -121,6 +121,16 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена"
+          }
+        }
+      }
+    },
     "Cancel Scan": {
       "localizations": {
         "ru": {
@@ -147,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Найти данные"
+          }
+        }
+      }
+    },
+    "Check for Updates on GitHub…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить обновления на GitHub…"
           }
         }
       }
@@ -217,6 +237,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Правила очистки не поддерживают этот тип элемента."
+          }
+        }
+      }
+    },
+    "Clear Scan History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить историю анализа"
+          }
+        }
+      }
+    },
+    "Clear Scan History?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить историю анализа?"
+          }
+        }
+      }
+    },
+    "Clear Scan History…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистить историю анализа…"
           }
         }
       }
@@ -441,6 +491,16 @@
         }
       }
     },
+    "Files: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлов: %lld"
+          }
+        }
+      }
+    },
     "Find Duplicates…": {
       "localizations": {
         "ru": {
@@ -547,6 +607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось проверить элементов: %lld."
+          }
+        }
+      }
+    },
+    "Keep the last 25 complete scans. Each record contains the folder name, time, size, and file count.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняются последние 25 полных анализов. В записи есть имя папки, время, размер и число файлов."
           }
         }
       }
@@ -747,6 +817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "В проверенных папках совпадений нет."
+          }
+        }
+      }
+    },
+    "No saved scans.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённых результатов нет."
           }
         }
       }
@@ -961,6 +1041,16 @@
         }
       }
     },
+    "Save Scan History on This Mac": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранять историю анализа на этом Mac"
+          }
+        }
+      }
+    },
     "Saved Window State": {
       "localizations": {
         "ru": {
@@ -977,6 +1067,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сканировать снова"
+          }
+        }
+      }
+    },
+    "Scan History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История анализа"
+          }
+        }
+      }
+    },
+    "Scan History…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История анализа…"
           }
         }
       }
@@ -1527,6 +1637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Папка пуста"
+          }
+        }
+      }
+    },
+    "This clears saved scans and the comparison for this session. Your files stay in place.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые результаты и сравнение за текущий сеанс будут очищены. Твои файлы останутся на месте."
           }
         }
       }
