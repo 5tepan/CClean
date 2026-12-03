@@ -181,12 +181,32 @@
         }
       }
     },
+    "Could not verify access to the sample.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить доступ к образцу."
+          }
+        }
+      }
+    },
     "Counted": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Учтено"
+          }
+        }
+      }
+    },
+    "Create Disposable Samples": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать одноразовые образцы"
           }
         }
       }
@@ -281,6 +301,16 @@
         }
       }
     },
+    "Interrupted": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прервано"
+          }
+        }
+      }
+    },
     "It is unclear whether an app or process is using this item.": {
       "localizations": {
         "ru": {
@@ -337,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переместить в Корзину"
+          }
+        }
+      }
+    },
+    "Moved to Trash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемещено в Корзину"
           }
         }
       }
@@ -401,6 +441,26 @@
         }
       }
     },
+    "No transfer attempts yet.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попыток переноса пока нет."
+          }
+        }
+      }
+    },
+    "Only disposable files created by this lab can be moved. Your scanned folders are read-only.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь можно перемещать только одноразовые файлы, созданные лабораторией. Папки анализатора доступны на чтение."
+          }
+        }
+      }
+    },
     "Open Cleanup Demo…": {
       "localizations": {
         "ru": {
@@ -421,12 +481,42 @@
         }
       }
     },
+    "Open Trash Lab…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть лабораторию Корзины…"
+          }
+        }
+      }
+    },
+    "Outcome Uncertain": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исход неизвестен"
+          }
+        }
+      }
+    },
     "Partially Counted": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Учтено частично"
+          }
+        }
+      }
+    },
+    "Pending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидает переноса"
           }
         }
       }
@@ -447,6 +537,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Попробуйте очистку на примерах. Все ваши файлы останутся на месте."
+          }
+        }
+      }
+    },
+    "Restore an Item with Finder": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление через Finder"
+          }
+        }
+      }
+    },
+    "Restore files from Trash to the sample folder shown above.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Верните файлы из Корзины в папку образцов, указанную выше."
           }
         }
       }
@@ -521,6 +631,16 @@
         }
       }
     },
+    "Scan the samples again before confirming another move.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте образцы заново и подтвердите новый перенос."
+          }
+        }
+      }
+    },
     "Scanning…": {
       "localizations": {
         "ru": {
@@ -591,6 +711,16 @@
         }
       }
     },
+    "Select at least one current sample.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите хотя бы один доступный образец."
+          }
+        }
+      }
+    },
     "Selected Items": {
       "localizations": {
         "ru": {
@@ -601,12 +731,32 @@
         }
       }
     },
+    "Show Sample Folder": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать папку образцов"
+          }
+        }
+      }
+    },
     "Show in Finder": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Показать в Finder"
+          }
+        }
+      }
+    },
+    "Show in Trash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать в Корзине"
           }
         }
       }
@@ -627,6 +777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Размер"
+          }
+        }
+      }
+    },
+    "Skipped": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено"
           }
         }
       }
@@ -711,6 +871,16 @@
         }
       }
     },
+    "Stop Transfer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить перенос"
+          }
+        }
+      }
+    },
     "Stopping Scan…": {
       "localizations": {
         "ru": {
@@ -737,6 +907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Символическая ссылка"
+          }
+        }
+      }
+    },
+    "The Trash operation failed.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Корзина не выполнила перенос."
           }
         }
       }
@@ -781,12 +961,62 @@
         }
       }
     },
+    "The lab will recheck each sample before moving it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перед переносом лаборатория повторно проверит каждый образец."
+          }
+        }
+      }
+    },
+    "The move could not be confirmed.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить перенос."
+          }
+        }
+      }
+    },
+    "The original sample is still present.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходный образец остался на месте."
+          }
+        }
+      }
+    },
+    "The private lab folder is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрытая папка лаборатории недоступна."
+          }
+        }
+      }
+    },
     "The purpose of this folder’s contents is unverified.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Назначение содержимого папки не подтверждено."
+          }
+        }
+      }
+    },
+    "The sample was replaced, renamed, or changed.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Образец заменён, переименован или изменён."
           }
         }
       }
@@ -871,6 +1101,16 @@
         }
       }
     },
+    "This history file uses an unsupported format.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат файла журнала не поддерживается."
+          }
+        }
+      }
+    },
     "This item changed after scanning.": {
       "localizations": {
         "ru": {
@@ -937,6 +1177,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Общий логический размер"
+          }
+        }
+      }
+    },
+    "Transfer History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал переносов"
+          }
+        }
+      }
+    },
+    "Trash Lab": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лаборатория Корзины"
           }
         }
       }

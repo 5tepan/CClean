@@ -17,6 +17,8 @@
 		A63AC7056338476D80D8AC26 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6566828BDDEF42F396FF7473 /* Localizable.xcstrings */; };
 		CC47B6545B2542C293E06525 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */; };
 		5ED3F3CC2F87425AB813AB21 /* CleanupPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */; };
+		AA44773D99C744EEBD4AB1CF /* CleanupLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = A006E61D6FCE4EB88C3C1931 /* CleanupLab.swift */; };
+		239DE221E30F4424861746C3 /* CleanupLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF62FA81BF74247BF551D30 /* CleanupLabView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +34,8 @@
 		6566828BDDEF42F396FF7473 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupPolicy.swift; sourceTree = "<group>"; };
+		A006E61D6FCE4EB88C3C1931 /* CleanupLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupLab.swift; sourceTree = "<group>"; };
+		9FF62FA81BF74247BF551D30 /* CleanupLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupLabView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -54,6 +58,8 @@
 				3C662B8307564B64B53121BC /* ScanView.swift */,
 				BB1B89FD334B4425991BC07D /* ScanComponents.swift */,
 				6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */,
+				A006E61D6FCE4EB88C3C1931 /* CleanupLab.swift */,
+				9FF62FA81BF74247BF551D30 /* CleanupLabView.swift */,
 				0797EEB82EC048A9843F01EE /* DesignPreviews.swift */,
 				6566828BDDEF42F396FF7473 /* Localizable.xcstrings */,
 				40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */,
@@ -145,6 +151,8 @@
 				340286FBE7D7473EB658B0B1 /* ScanView.swift in Sources */,
 				56C960430E494F22BA34F938 /* ScanComponents.swift in Sources */,
 				5ED3F3CC2F87425AB813AB21 /* CleanupPolicy.swift in Sources */,
+				AA44773D99C744EEBD4AB1CF /* CleanupLab.swift in Sources */,
+				239DE221E30F4424861746C3 /* CleanupLabView.swift in Sources */,
 				1EBACD21F9B3490CAEAB986A /* DesignPreviews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

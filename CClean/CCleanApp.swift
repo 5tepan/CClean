@@ -18,6 +18,14 @@ struct CCleanApp: App {
             }
             .defaultSize(width: 680, height: 530)
             .commandsRemoved()
+
+            Window("Trash Lab", id: "trash-lab") {
+                CleanupLabView()
+                    .frame(minWidth: 690, minHeight: 565)
+            }
+            .defaultSize(width: 710, height: 610)
+            .commandsRemoved()
+
         #endif
     }
 }
@@ -71,6 +79,7 @@ private struct ScanMenu: Commands {
         #if DEBUG
             CommandGroup(after: .help) {
                 Button("Open Cleanup Demo…") { openWindow(id: "cleanup-demo") }
+                Button("Open Trash Lab…") { openWindow(id: "trash-lab") }
             }
         #endif
     }
