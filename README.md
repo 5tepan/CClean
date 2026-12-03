@@ -32,6 +32,7 @@ Open `CClean.xcodeproj` in Xcode and run the **CClean** scheme. The project uses
 
 ## Project links
 
+- [Features and cleanup rules](GUIDE.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Privacy and security reporting](SECURITY.md)
