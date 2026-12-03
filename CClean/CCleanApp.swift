@@ -4,7 +4,7 @@ import SwiftUI
 struct CCleanApp: App {
     var body: some Scene {
         Window("CClean", id: "main") {
-            ScanView(scanner: FolderScanner())
+            analyzer
                 .frame(minWidth: 850, minHeight: 510)
         }
         .defaultSize(width: 980, height: 640)
@@ -28,7 +28,39 @@ struct CCleanApp: App {
 
         #endif
     }
+
+    @ViewBuilder private var analyzer: some View {
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--qa-partial-report") {
+                ScanView(scanner: PartialReportFixture(), initialFolder: PartialReportFixture.folder)
+            } else {
+                ScanView(scanner: FolderScanner())
+            }
+        #else
+            ScanView(scanner: FolderScanner())
+        #endif
+    }
 }
+
+#if DEBUG
+    private struct PartialReportFixture: FolderScanning {
+        static let folder = URL(filePath: "/cclean-ui-fixture")
+
+        func scan(_ folder: URL) -> AsyncThrowingStream<ScanReport.Batch, any Error> {
+            let file = folder.appending(path: "Proof.txt")
+            let denied = folder.appending(path: "Denied")
+            return AsyncThrowingStream { stream in
+                stream.yield(
+                    .init(
+                        entries: [.init(url: file, category: .file, bytes: 10, status: .counted)],
+                        progress: .init(totalBytes: 10, fileCount: 1, skips: [.accessDenied: 1]),
+                        skippedItems: [.init(url: denied, reason: .accessDenied)]
+                    ))
+                stream.finish()
+            }
+        }
+    }
+#endif
 
 struct ScanMenuActions {
     let canOpen: Bool
@@ -39,6 +71,7 @@ struct ScanMenuActions {
     let rescan: @MainActor () -> Void
     let find: @MainActor () -> Void
     let reveal: @MainActor () -> Void
+    let diagnostics: @MainActor () -> Void
 }
 
 private struct ScanMenuKey: FocusedValueKey {
@@ -75,6 +108,10 @@ private struct ScanMenu: Commands {
             Button("Show in Finder") { actions?.reveal() }
                 .keyboardShortcut("j", modifiers: [.command, .shift])
                 .disabled(actions?.canReveal != true)
+        }
+        CommandGroup(after: .help) {
+            Button("Preview Diagnostic Report…") { actions?.diagnostics() }
+                .disabled(actions == nil)
         }
         #if DEBUG
             CommandGroup(after: .help) {

@@ -151,6 +151,26 @@
         }
       }
     },
+    "Copied": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировано"
+          }
+        }
+      }
+    },
+    "Copy Report": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать отчёт"
+          }
+        }
+      }
+    },
     "Could Not Read": {
       "localizations": {
         "ru": {
@@ -217,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Демонстрация завершена"
+          }
+        }
+      }
+    },
+    "Diagnostic Report": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диагностический отчёт"
           }
         }
       }
@@ -541,6 +571,16 @@
         }
       }
     },
+    "Preview Diagnostic Report…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотреть диагностический отчёт…"
+          }
+        }
+      }
+    },
     "Restore an Item with Finder": {
       "localizations": {
         "ru": {
@@ -577,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверить выбранное"
+          }
+        }
+      }
+    },
+    "Review the details before sharing them. Copying does not send anything.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте содержимое отчёта. При копировании данные никуда не отправляются."
           }
         }
       }

@@ -39,6 +39,26 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B0FCB27DF2D7563D2B9D83E9"
+               BuildableName = "CCleanTests.xctest"
+               BlueprintName = "CCleanTests"
+               ReferencedContainer = "container:CClean.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E0121D02BDBE1C061C053FC7"
+               BuildableName = "CCleanUITests.xctest"
+               BlueprintName = "CCleanUITests"
+               ReferencedContainer = "container:CClean.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

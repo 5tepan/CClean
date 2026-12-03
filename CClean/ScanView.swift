@@ -8,11 +8,14 @@ struct ScanView: View {
 
     @State private var showsFolderPicker = false
     @State private var showsSkips = false
+    @State private var showsDiagnostics = false
     @State private var selection: URL?
     @State private var model: FolderScanModel
     @FocusState private var searchFocused: Bool
+    private let initialFolder: URL?
 
-    init(scanner: any FolderScanning) {
+    init(scanner: any FolderScanning, initialFolder: URL? = nil) {
+        self.initialFolder = initialFolder
         _model = State(initialValue: FolderScanModel(scanner: scanner))
     }
 
@@ -23,7 +26,7 @@ struct ScanView: View {
                 ScanWelcomeView(pickFolder: openFolder)
             case .scanning, .finished, .cancelled:
                 reportContent
-            case .failed(let title, let message):
+            case .failed(let title, let message, _):
                 ContentUnavailableView {
                     Label {
                         Text(title)
@@ -72,7 +75,13 @@ struct ScanView: View {
         .sheet(isPresented: $showsSkips) {
             SkipDetailsView(report: model.report)
         }
+        .sheet(isPresented: $showsDiagnostics) {
+            DiagnosticReportView(code: model.diagnosticCode)
+        }
         .onChange(of: model.searchText) { _, _ in selection = nil }
+        .task {
+            if let initialFolder, model.folder == nil { startScan(initialFolder) }
+        }
         .onDisappear(perform: model.cancel)
     }
 
@@ -87,7 +96,8 @@ struct ScanView: View {
             open: { openFolder() },
             rescan: { rescan() },
             find: { focusSearch() },
-            reveal: { if let selection { reveal(selection) } }
+            reveal: { if let selection { reveal(selection) } },
+            diagnostics: { showsDiagnostics = true }
         )
     }
 

@@ -10,7 +10,21 @@ final class FolderScanModel {
         case scanning(cancelling: Bool)
         case finished
         case cancelled
-        case failed(title: LocalizedStringResource, message: String)
+        case failed(title: LocalizedStringResource, message: String, diagnostic: DiagnosticCode)
+    }
+
+    enum DiagnosticCode: String {
+        case accessDenied = "scan.access-denied"
+        case cloudOnly = "scan.cloud-only"
+        case notDirectory = "scan.not-directory"
+        case cloudPolicy = "scan.cloud-policy"
+        case sizeOverflow = "scan.size-overflow"
+        case unreadable = "scan.unreadable"
+    }
+
+    var diagnosticCode: DiagnosticCode? {
+        if case .failed(_, _, let code) = phase { return code }
+        return nil
     }
 
     enum SortOrder: CaseIterable {
@@ -187,13 +201,16 @@ final class FolderScanModel {
     }
 
     private static func failurePhase(_ error: any Error) -> Phase {
-        let title: LocalizedStringResource
+        let details: (LocalizedStringResource, DiagnosticCode)
         switch error as? FolderScanError {
-        case .accessDenied: title = "Folder Access Is Restricted"
-        case .dataless: title = "Folder Is Stored in the Cloud"
-        default: title = "Could Not Read Folder"
+        case .accessDenied: details = ("Folder Access Is Restricted", .accessDenied)
+        case .dataless: details = ("Folder Is Stored in the Cloud", .cloudOnly)
+        case .notDirectory: details = ("Could Not Read Folder", .notDirectory)
+        case .cannotPreventDownload: details = ("Could Not Read Folder", .cloudPolicy)
+        case .sizeOutOfRange: details = ("Could Not Read Folder", .sizeOverflow)
+        case nil: details = ("Could Not Read Folder", .unreadable)
         }
-        return .failed(title: title, message: error.localizedDescription)
+        return .failed(title: details.0, message: error.localizedDescription, diagnostic: details.1)
     }
 
     private static func log(_ error: any Error, folder: URL) {

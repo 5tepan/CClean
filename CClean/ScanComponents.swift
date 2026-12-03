@@ -320,3 +320,47 @@ struct SkipDetailsView: View {
         .frame(minWidth: 520, idealHeight: 460)
     }
 }
+
+struct DiagnosticReportView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var copied = false
+    let code: FolderScanModel.DiagnosticCode?
+
+    private var report: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        return """
+            CClean \(version) (\(build))
+            macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)
+            Diagnostic code: \(code?.rawValue ?? "none")
+            """
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Diagnostic Report").font(.title2.bold())
+            Text("Review the details before sharing them. Copying does not send anything.")
+                .foregroundStyle(.secondary)
+            Text(verbatim: report)
+                .monospaced()
+                .accessibilityIdentifier("diagnostic-report")
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 8))
+            HStack {
+                if copied { Text("Copied").foregroundStyle(.secondary) }
+                Spacer()
+                Button("Close") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Copy Report") {
+                    NSPasteboard.general.clearContents()
+                    copied = NSPasteboard.general.setString(report, forType: .string)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(24)
+        .frame(width: 460)
+    }
+}

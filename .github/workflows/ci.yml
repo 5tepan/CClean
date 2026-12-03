@@ -26,9 +26,9 @@ jobs:
       - name: Check Swift formatting
         run: |
           xcodebuild -version
-          xcrun swift format lint --strict --recursive CClean
-      - name: Build CClean
+          xcrun swift format lint --strict --recursive CClean CCleanTests CCleanUITests
+      - name: Run analyzer and cleanup tests
         run: |
           xcodebuild -project CClean.xcodeproj -scheme CClean -configuration Debug \
             -destination 'platform=macOS,arch=arm64' -derivedDataPath "$RUNNER_TEMP/CClean" \
-            CODE_SIGNING_ALLOWED=NO build
+            -parallel-testing-enabled NO -only-testing:CCleanTests test
