@@ -11,6 +11,7 @@ struct ScanView: View {
     @State private var showsDiagnostics = false
     @State private var showsOverview = false
     @State private var showsDuplicates = false
+    @State private var showsAppData = false
     @State private var selection: URL?
     @State private var model: FolderScanModel
     @FocusState private var searchFocused: Bool
@@ -90,6 +91,11 @@ struct ScanView: View {
                 DuplicateReviewView(folder: folder, reveal: reveal)
             }
         }
+        .sheet(isPresented: $showsAppData) {
+            if let folder = model.folder {
+                AppDataReviewView(folder: folder, home: Self.home, reveal: reveal)
+            }
+        }
         .onChange(of: model.searchText) { _, _ in selection = nil }
         .task {
             if let initialFolder, model.folder == nil { startScan(initialFolder) }
@@ -134,10 +140,13 @@ struct ScanView: View {
                 showSkips: { showsSkips = true }
             )
             Divider()
-            if case .finished = model.phase {
+            if !scanning {
                 HStack {
-                    Button("Space Overview") { showsOverview = true }
-                    Button("Find Duplicates…") { showsDuplicates = true }
+                    if case .finished = model.phase {
+                        Button("Space Overview") { showsOverview = true }
+                        Button("Find Duplicates…") { showsDuplicates = true }
+                    }
+                    Button("Review App Data…") { showsAppData = true }
                     Spacer()
                 }
                 .padding(.horizontal, 20)

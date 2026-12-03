@@ -51,6 +51,46 @@
         }
       }
     },
+    "App Identifier": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идентификатор приложения"
+          }
+        }
+      }
+    },
+    "App Sandbox Container": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Контейнер приложения"
+          }
+        }
+      }
+    },
+    "Application Cache": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кэш приложения"
+          }
+        }
+      }
+    },
+    "Application Support": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные приложения"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "ru": {
@@ -101,6 +141,26 @@
         }
       }
     },
+    "Check App Data": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти данные"
+          }
+        }
+      }
+    },
+    "Checking App Data…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка данных приложений…"
+          }
+        }
+      }
+    },
     "Checking File Contents…": {
       "localizations": {
         "ru": {
@@ -127,6 +187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выберите папку, чтобы увидеть размеры её файлов и подпапок."
+          }
+        }
+      }
+    },
+    "Choose your Library folder or one of its app-data folders in the main window, then open this review again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В главном окне выбери папку Library своего пользователя или одну из папок данных в ней, затем снова открой просмотр."
           }
         }
       }
@@ -331,6 +401,16 @@
         }
       }
     },
+    "Enter the app identifier, for example com.example.App. Matches may belong to apps you still use.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введи идентификатор, например com.example.App. Найденные данные могут относиться к приложениям, которыми ты ещё пользуешься."
+          }
+        }
+      }
+    },
     "Exclude from Cleanup": {
       "localizations": {
         "ru": {
@@ -421,6 +501,16 @@
         }
       }
     },
+    "In the folder picker, press ⇧⌘G and enter ~/Library.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В окне выбора папки нажми ⇧⌘G и введи ~/Library."
+          }
+        }
+      }
+    },
     "Included in the size report. The scan only reads file information.": {
       "localizations": {
         "ru": {
@@ -497,6 +587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Расположение"
+          }
+        }
+      }
+    },
+    "Locations with items that could not be verified:": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папки с элементами, которые не удалось проверить"
           }
         }
       }
@@ -641,6 +741,16 @@
         }
       }
     },
+    "No matching entries in the locations checked.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В проверенных папках совпадений нет."
+          }
+        }
+      }
+    },
     "No transfer attempts yet.": {
       "localizations": {
         "ru": {
@@ -657,6 +767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Здесь можно перемещать только одноразовые файлы, созданные лабораторией. Папки анализатора доступны на чтение."
+          }
+        }
+      }
+    },
+    "Only the folder name matches. The owner of its contents is unknown.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Совпадает только имя папки. Владелец данных неизвестен."
           }
         }
       }
@@ -741,6 +861,16 @@
         }
       }
     },
+    "Preferences": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
+          }
+        }
+      }
+    },
     "Preview Diagnostic Report…": {
       "localizations": {
         "ru": {
@@ -767,6 +897,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Верните файлы из Корзины в папку образцов, указанную выше."
+          }
+        }
+      }
+    },
+    "Review App Data": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотр данных приложений"
+          }
+        }
+      }
+    },
+    "Review App Data…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотреть данные приложений…"
           }
         }
       }
@@ -807,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это примеры. В демонстрации файлы не перемещаются в Корзину."
+          }
+        }
+      }
+    },
+    "Saved Window State": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённое состояние окон"
           }
         }
       }
@@ -957,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выбрано элементов"
+          }
+        }
+      }
+    },
+    "Shared Container": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общий контейнер"
           }
         }
       }
@@ -1201,6 +1371,16 @@
         }
       }
     },
+    "The full app identifier matches an entry in the standard location for this data.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полный идентификатор приложения совпадает с именем в стандартной папке для этих данных."
+          }
+        }
+      }
+    },
     "The item’s physical location inside the selected folder is unverified.": {
       "localizations": {
         "ru": {
@@ -1227,6 +1407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось подтвердить перенос."
+          }
+        }
+      }
+    },
+    "The name matches. Other apps may share this folder.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя совпадает. Этой папкой могут пользоваться другие приложения."
           }
         }
       }
@@ -1567,6 +1757,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS не дала доступ к этому элементу."
+          }
+        }
+      }
+    },
+    "macOS found an available app with this identifier.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS нашла доступное приложение с этим идентификатором."
+          }
+        }
+      }
+    },
+    "macOS found no available app with this identifier. It may still exist elsewhere.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не нашла доступное приложение с этим идентификатором. Оно может находиться в другом месте."
           }
         }
       }

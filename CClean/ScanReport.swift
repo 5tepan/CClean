@@ -150,3 +150,79 @@ enum FolderScanError: LocalizedError {
 protocol FolderScanning: Sendable {
     func scan(_ folder: URL) -> AsyncThrowingStream<ScanReport.Batch, any Error>
 }
+
+struct AppDataReview: Sendable {
+    enum Location: String, CaseIterable, Sendable {
+        case caches = "Caches"
+        case preferences = "Preferences"
+        case savedState = "Saved Application State"
+        case containers = "Containers"
+        case groupContainers = "Group Containers"
+        case support = "Application Support"
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .caches: "Application Cache"
+            case .preferences: "Preferences"
+            case .savedState: "Saved Window State"
+            case .containers: "App Sandbox Container"
+            case .groupContainers: "Shared Container"
+            case .support: "Application Support"
+            }
+        }
+
+        var clue: LocalizedStringResource {
+            switch self {
+            case .caches, .preferences, .savedState, .containers:
+                "The full app identifier matches an entry in the standard location for this data."
+            case .groupContainers:
+                "The name matches. Other apps may share this folder."
+            case .support:
+                "Only the folder name matches. The owner of its contents is unknown."
+            }
+        }
+
+        func names(for identifier: String) -> [String] {
+            switch self {
+            case .preferences: ["\(identifier).plist"]
+            case .savedState: ["\(identifier).savedState"]
+            case .groupContainers: [identifier, "group.\(identifier)"]
+            default: [identifier]
+            }
+        }
+    }
+
+    struct Item: Identifiable, Sendable {
+        var id: URL { url }
+        let url: URL
+        let location: Location
+    }
+
+    let items: [Item]
+    let inaccessibleLocations: [Location]
+
+    static func identifier(from text: String) -> String? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let bytes = value.utf8
+        guard bytes.count <= 200,
+            bytes.allSatisfy({ byte in
+                (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)
+                    || byte == 45 || byte == 46
+            })
+        else { return nil }
+        let segments = value.split(separator: ".", omittingEmptySubsequences: false)
+        guard segments.count > 1, segments.allSatisfy({ !$0.isEmpty }) else { return nil }
+        return value
+    }
+
+    static func locations(in folder: URL, home: URL?) -> [Location] {
+        guard let home, folder.isFileURL, folder.host()?.isEmpty != false else { return [] }
+        let library = home.appending(path: "Library").standardizedFileURL
+        let selected = folder.standardizedFileURL
+        if selected.path == library.path { return Location.allCases }
+        guard selected.deletingLastPathComponent().path == library.path,
+            let match = Location(rawValue: selected.lastPathComponent)
+        else { return [] }
+        return [match]
+    }
+}

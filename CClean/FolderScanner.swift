@@ -24,13 +24,25 @@ struct FolderScanner: FolderScanning {
     }
 
     func findDuplicates(in folder: URL) async throws -> ScanReport.DuplicateReport {
+        try await review { try $0.findDuplicates(in: folder) }
+    }
+
+    func reviewAppData(in folder: URL, home: URL?, identifier: String) async throws -> AppDataReview {
+        let locations = AppDataReview.locations(in: folder, home: home)
+        guard !locations.isEmpty, let identifier = AppDataReview.identifier(from: identifier) else {
+            throw FolderScanError.notDirectory
+        }
+        return try await review { try $0.reviewAppData(in: folder, identifier: identifier, locations: locations) }
+    }
+
+    private func review<T: Sendable>(_ operation: @escaping @Sendable (FolderTraversal) throws -> T) async throws -> T {
         let cancelled = OSAllocatedUnfairLock(initialState: false)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 Self.queue.async {
                     continuation.resume(
                         with: Result {
-                            try FolderTraversal(stream: nil, cancelled: cancelled).findDuplicates(in: folder)
+                            try operation(FolderTraversal(stream: nil, cancelled: cancelled))
                         })
                 }
             }
@@ -100,6 +112,58 @@ private final class FolderTraversal {
                 cloudItems: progress.skips[.dataless, default: 0],
                 unreadableItems: progress.skips[.accessDenied, default: 0] + progress.skips[.unavailable, default: 0]
             )
+        }
+    }
+
+    func reviewAppData(in folder: URL, identifier: String, locations: [AppDataReview.Location]) throws -> AppDataReview
+    {
+        try withReadScope(folder) {
+            let flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
+            let rootFD = folder.withUnsafeFileSystemRepresentation { path in
+                path.map { open($0, flags) } ?? -1
+            }
+            guard rootFD >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            defer { close(rootFD) }
+            var root = stat()
+            guard fstat(rootFD, &root) == 0 else { throw CocoaError(.fileReadUnknown) }
+            guard !Self.isDataless(root) else { throw FolderScanError.dataless }
+
+            var items: [AppDataReview.Item] = []
+            var inaccessible: [AppDataReview.Location] = []
+            let isLibrary = folder.lastPathComponent == "Library"
+            for location in locations {
+                try checkCancellation()
+                let directory =
+                    isLibrary ? folder.appending(path: location.rawValue, directoryHint: .isDirectory) : folder
+                let fd = isLibrary ? openat(rootFD, location.rawValue, flags) : rootFD
+                if fd < 0 {
+                    if errno != ENOENT { inaccessible.append(location) }
+                    continue
+                }
+                defer { if isLibrary { close(fd) } }
+                var parent = stat()
+                guard fstat(fd, &parent) == 0, parent.st_dev == root.st_dev, !Self.isDataless(parent) else {
+                    inaccessible.append(location)
+                    continue
+                }
+                var failed = false
+                for name in location.names(for: identifier) {
+                    var item = stat()
+                    guard fstatat(fd, name, &item, AT_SYMLINK_NOFOLLOW) == 0 else {
+                        if errno != ENOENT { failed = true }
+                        continue
+                    }
+                    let expectedType = location == .preferences ? S_IFREG : S_IFDIR
+                    guard item.st_mode & S_IFMT == expectedType, item.st_dev == root.st_dev, !Self.isDataless(item)
+                    else {
+                        failed = true
+                        continue
+                    }
+                    items.append(.init(url: directory.appending(path: name), location: location))
+                }
+                if failed { inaccessible.append(location) }
+            }
+            return AppDataReview(items: items, inaccessibleLocations: inaccessible)
         }
     }
 

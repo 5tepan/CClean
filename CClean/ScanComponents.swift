@@ -487,3 +487,100 @@ struct DuplicateReviewView: View {
         }
     }
 }
+
+struct AppDataReviewView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var identifierText = ""
+    @State private var result: AppDataReview?
+    @State private var availableApp = false
+    @State private var failure: String?
+    @State private var work: Task<Void, Never>?
+    let folder: URL
+    let home: URL?
+    let reveal: (URL) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Review App Data").font(.title2.bold())
+            if AppDataReview.locations(in: folder, home: home).isEmpty {
+                Text(
+                    "Choose your Library folder or one of its app-data folders in the main window, then open this review again."
+                )
+                Text("In the folder picker, press ⇧⌘G and enter ~/Library.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Enter the app identifier, for example com.example.App. Matches may belong to apps you still use.")
+                    .foregroundStyle(.secondary)
+                HStack {
+                    TextField("App Identifier", text: $identifierText)
+                        .onChange(of: identifierText) { _, _ in
+                            result = nil
+                            failure = nil
+                        }
+                        .onSubmit(search)
+                    Button("Check App Data", action: search)
+                        .disabled(AppDataReview.identifier(from: identifierText) == nil)
+                }
+                .disabled(work != nil)
+
+                if work != nil {
+                    ProgressView("Checking App Data…")
+                } else if let result {
+                    Text(
+                        availableApp
+                            ? "macOS found an available app with this identifier."
+                            : "macOS found no available app with this identifier. It may still exist elsewhere."
+                    )
+                    .fontWeight(.medium)
+                    if !result.inaccessibleLocations.isEmpty {
+                        Text("Locations with items that could not be verified:")
+                            .foregroundStyle(.secondary)
+                        ForEach(result.inaccessibleLocations, id: \.self) { Text($0.title).font(.caption) }
+                    }
+                    if result.items.isEmpty {
+                        Text("No matching entries in the locations checked.")
+                    } else {
+                        List(result.items) { item in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.location.title).fontWeight(.medium)
+                                Button(item.url.path(percentEncoded: false)) { reveal(item.url) }
+                                    .buttonStyle(.link)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Text(item.location.clue).foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 3)
+                        }
+                        .frame(minHeight: 220)
+                    }
+                } else if let failure {
+                    Text(verbatim: failure)
+                }
+            }
+
+            Button("Close") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(24)
+        .frame(width: 590)
+        .onDisappear { work?.cancel() }
+    }
+
+    private func search() {
+        guard work == nil, let identifier = AppDataReview.identifier(from: identifierText) else { return }
+        result = nil
+        failure = nil
+        availableApp = !NSWorkspace.shared.urlsForApplications(withBundleIdentifier: identifier).isEmpty
+        work = Task {
+            defer { work = nil }
+            do {
+                result = try await FolderScanner().reviewAppData(in: folder, home: home, identifier: identifier)
+            } catch is CancellationError {
+                return
+            } catch {
+                failure = error.localizedDescription
+            }
+        }
+    }
+}
