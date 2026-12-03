@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a largest-folder overview, comparison with a prior complete scan, and read-only duplicate checking by file contents.
+
 ## 0.1.0 — 2026-12-03
 
 - Published the first Apple silicon build as DirPrism. The app analyzes selected folders with read-only access.

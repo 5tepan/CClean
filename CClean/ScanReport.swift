@@ -106,6 +106,24 @@ struct ScanReport: Sendable {
         let skippedItems: [SkippedItem]
     }
 
+    struct Snapshot: Sendable {
+        let totalBytes: Int64
+        let fileCount: Int
+        let date: Date
+    }
+
+    struct DuplicateReport: Sendable {
+        struct Group: Sendable {
+            let size: Int64
+            let files: [URL]
+        }
+
+        let groups: [Group]
+        let hardLinks: Int
+        let cloudItems: Int
+        let unreadableItems: Int
+    }
+
     var entries: [Entry] = []
     var progress = Progress()
     var skippedItems: [SkippedItem] = []

@@ -364,3 +364,122 @@ struct DiagnosticReportView: View {
         .frame(width: 460)
     }
 }
+
+struct ScanOverviewView: View {
+    @Environment(\.dismiss) private var dismiss
+    let folders: [ScanReport.Entry]
+    let progress: ScanReport.Progress
+    let previous: ScanReport.Snapshot?
+    let reveal: (URL) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Largest Folders").font(.title2.bold())
+            if folders.isEmpty {
+                Text("No folders were counted.").foregroundStyle(.secondary)
+            }
+            ForEach(folders) { folder in
+                HStack {
+                    Button(folder.name) { reveal(folder.url) }
+                        .buttonStyle(.link)
+                        .lineLimit(1)
+                    Spacer()
+                    if let bytes = folder.bytes {
+                        Text(bytes.formatted(.byteCount(style: .file))).monospacedDigit()
+                    }
+                    if case .partial = folder.status {
+                        Text("Partially Counted").foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Divider()
+            Text("Change Since the Previous Scan").font(.headline)
+            if let previous, progress.incompleteCount == 0 {
+                let difference = progress.totalBytes - previous.totalBytes
+                let size = abs(difference).formatted(.byteCount(style: .file))
+                if difference > 0 {
+                    Text("Logical size increased by \(size).")
+                } else if difference < 0 {
+                    Text("Logical size decreased by \(size).")
+                } else {
+                    Text("Logical size did not change.")
+                }
+                Text(previous.date, format: .dateTime.day().month().hour().minute())
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Comparison requires two complete scans of this folder.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Button("Close") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(24)
+        .frame(minWidth: 470)
+    }
+}
+
+struct DuplicateReviewView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var report: ScanReport.DuplicateReport?
+    @State private var failure: String?
+    let folder: URL
+    let reveal: (URL) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Duplicate Files").font(.title2.bold())
+            Text("DirPrism compares file contents. Review the locations in Finder before deciding what to keep.")
+                .foregroundStyle(.secondary)
+            if let report {
+                Text("Hard-link paths skipped: \(report.hardLinks). Cloud items skipped: \(report.cloudItems).")
+                if report.unreadableItems > 0 {
+                    Text("Items that could not be verified: \(report.unreadableItems).")
+                        .foregroundStyle(.secondary)
+                }
+                if report.groups.isEmpty {
+                    Text("No matching contents found.")
+                } else {
+                    List {
+                        ForEach(report.groups.indices, id: \.self) { index in
+                            let group = report.groups[index]
+                            Section {
+                                ForEach(group.files, id: \.self) { url in
+                                    Button(url.path(percentEncoded: false)) { reveal(url) }
+                                        .buttonStyle(.link)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                            } header: {
+                                Text(
+                                    "\(group.files.count) files · \(group.size.formatted(.byteCount(style: .file))) each"
+                                )
+                            }
+                        }
+                    }
+                    .frame(minHeight: 250)
+                }
+            } else if let failure {
+                Text(verbatim: failure)
+            } else {
+                ProgressView("Checking File Contents…")
+            }
+            Button("Close") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(24)
+        .frame(width: 590)
+        .task {
+            do {
+                report = try await FolderScanner().findDuplicates(in: folder)
+            } catch is CancellationError {
+                return
+            } catch {
+                failure = error.localizedDescription
+            }
+        }
+    }
+}

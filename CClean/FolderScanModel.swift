@@ -49,6 +49,8 @@ final class FolderScanModel {
     private(set) var report = ScanReport()
     private(set) var sortOrder: SortOrder = .largestFirst
     private(set) var searchText = ""
+    private(set) var largestFolders: [ScanReport.Entry] = []
+    private(set) var previousScan: ScanReport.Snapshot?
     var isSorting: Bool { sortTask != nil }
     var isSearching: Bool { searchTask != nil }
     var visibleEntries: [ScanReport.Entry] { query.isEmpty ? report.entries : matches }
@@ -58,6 +60,7 @@ final class FolderScanModel {
 
     private let scanner: any FolderScanning
     @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var recentScans: [(folder: URL, snapshot: ScanReport.Snapshot)] = []
     private var sortTask: Task<Void, Never>?
     private var searchTask: Task<Void, Never>?
 
@@ -73,6 +76,9 @@ final class FolderScanModel {
         searchTask = nil
         searchText = ""
         matches = []
+        largestFolders = []
+        let folderKey = folder.standardizedFileURL
+        previousScan = recentScans.first { $0.folder == folderKey }?.snapshot
         self.folder = folder
         report = ScanReport()
         phase = .scanning(cancelling: false)
@@ -86,7 +92,10 @@ final class FolderScanModel {
                     self?.report.entries.append(contentsOf: batch.entries)
                     self?.report.progress = batch.progress
                     self?.report.skippedItems.append(contentsOf: batch.skippedItems)
-                    if !batch.entries.isEmpty { self?.updateMatches() }
+                    if !batch.entries.isEmpty {
+                        self?.addLargestFolders(from: batch.entries)
+                        self?.updateMatches()
+                    }
                 }
             } catch is CancellationError {
                 outcome = .cancelled
@@ -100,9 +109,32 @@ final class FolderScanModel {
             guard let self else { return }
             phase = Task.isCancelled ? .cancelled : outcome
             scanTask = nil
+            if case .finished = phase, report.progress.incompleteCount == 0 {
+                recentScans.removeAll { $0.folder == folderKey }
+                recentScans.insert(
+                    (
+                        folderKey,
+                        .init(totalBytes: report.progress.totalBytes, fileCount: report.progress.fileCount, date: .now)
+                    ),
+                    at: 0
+                )
+                if recentScans.count > 25 { recentScans.removeLast() }
+            }
             if case .failed = phase { return }
             sortEntries()
         }
+    }
+
+    private func addLargestFolders(from entries: [ScanReport.Entry]) {
+        var top = largestFolders
+        for entry in entries {
+            guard entry.category == .folder, let size = entry.bytes else { continue }
+            let index = top.firstIndex { ($0.bytes ?? 0) < size } ?? top.endIndex
+            guard index < 5 else { continue }
+            top.insert(entry, at: index)
+            if top.count > 5 { top.removeLast() }
+        }
+        largestFolders = top
     }
 
     func cancel() {

@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Foundation
 import os
@@ -21,13 +22,29 @@ struct FolderScanner: FolderScanning {
             }
         }
     }
+
+    func findDuplicates(in folder: URL) async throws -> ScanReport.DuplicateReport {
+        let cancelled = OSAllocatedUnfairLock(initialState: false)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                Self.queue.async {
+                    continuation.resume(
+                        with: Result {
+                            try FolderTraversal(stream: nil, cancelled: cancelled).findDuplicates(in: folder)
+                        })
+                }
+            }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
+        }
+    }
 }
 
 private final class FolderTraversal {
     private typealias Reason = ScanReport.SkipReason
     private typealias Entry = ScanReport.Entry
 
-    private let stream: AsyncThrowingStream<ScanReport.Batch, any Error>.Continuation
+    private let stream: AsyncThrowingStream<ScanReport.Batch, any Error>.Continuation?
     private let cancelled: OSAllocatedUnfairLock<Bool>
     private var device: dev_t = 0
     private var linkedInodes: Set<ino_t> = []
@@ -37,9 +54,11 @@ private final class FolderTraversal {
     private var recordedSkipCount = 0
     private var nextUpdate = ContinuousClock.now.advanced(by: .milliseconds(250))
     private var hasPublishedEntry = false
+    private var duplicateCandidates: [Int64: [DuplicateCandidate]] = [:]
+    private var duplicateHardLinks = 0
 
     init(
-        stream: AsyncThrowingStream<ScanReport.Batch, any Error>.Continuation,
+        stream: AsyncThrowingStream<ScanReport.Batch, any Error>.Continuation?,
         cancelled: OSAllocatedUnfairLock<Bool>
     ) {
         self.stream = stream
@@ -47,6 +66,44 @@ private final class FolderTraversal {
     }
 
     func run(_ folder: URL) throws {
+        try withReadScope(folder) { try scanRoot(folder) }
+    }
+
+    func findDuplicates(in folder: URL) throws -> ScanReport.DuplicateReport {
+        try withReadScope(folder) {
+            try scanRoot(folder)
+            var groups: [ScanReport.DuplicateReport.Group] = []
+            for (size, candidates) in duplicateCandidates where candidates.count > 1 {
+                try checkCancellation()
+                var matching: [SHA256.Digest: [URL]] = [:]
+                for candidate in candidates {
+                    try checkCancellation()
+                    do {
+                        let hash = try hashContents(of: candidate)
+                        matching[hash, default: []].append(candidate.url)
+                    } catch is CancellationError {
+                        throw CancellationError()
+                    } catch {
+                        recordSkip(candidate.url, reason: Self.readFailure(error))
+                    }
+                }
+                groups.append(
+                    contentsOf: matching.values.filter { $0.count > 1 }.map {
+                        .init(size: size, files: $0.sorted { $0.path < $1.path })
+                    })
+            }
+            return .init(
+                groups: groups.sorted {
+                    $0.size == $1.size ? $0.files[0].path < $1.files[0].path : $0.size > $1.size
+                },
+                hardLinks: duplicateHardLinks,
+                cloudItems: progress.skips[.dataless, default: 0],
+                unreadableItems: progress.skips[.accessDenied, default: 0] + progress.skips[.unavailable, default: 0]
+            )
+        }
+    }
+
+    private func withReadScope<T>(_ folder: URL, scan: () throws -> T) throws -> T {
         try checkCancellation()
         let hasAccess = folder.startAccessingSecurityScopedResource()
         defer { if hasAccess { folder.stopAccessingSecurityScopedResource() } }
@@ -64,7 +121,7 @@ private final class FolderTraversal {
         }
 
         do {
-            try scanRoot(folder)
+            return try scan()
         } catch {
             switch Self.readFailure(error) {
             case .accessDenied: throw FolderScanError.accessDenied
@@ -100,7 +157,8 @@ private final class FolderTraversal {
         for case let url as URL in children {
             try checkCancellation()
             progress.currentItem = url.lastPathComponent
-            entries.append(try scanEntry(url))
+            let entry = try scanEntry(url)
+            if stream != nil { entries.append(entry) }
             publish()
         }
         try checkCancellation()
@@ -201,6 +259,13 @@ private final class FolderTraversal {
         if let reason {
             recordSkip(url, reason: reason)
         } else if kind == .file {
+            if stream == nil {
+                if item.st_nlink > 1 {
+                    duplicateHardLinks += 1
+                } else {
+                    duplicateCandidates[item.st_size, default: []].append(.init(url: url, metadata: item))
+                }
+            }
             let (total, overflow) = progress.totalBytes.addingReportingOverflow(item.st_size)
             guard !overflow, item.st_size >= 0 else { throw FolderScanError.sizeOutOfRange }
             progress.totalBytes = total
@@ -222,6 +287,7 @@ private final class FolderTraversal {
     }
 
     private func publish(final: Bool = false) {
+        guard let stream else { return }
         let now = ContinuousClock.now
         guard final || (!hasPublishedEntry && !entries.isEmpty) || now >= nextUpdate else { return }
         stream.yield(.init(entries: entries, progress: progress, skippedItems: skippedItems))
@@ -233,6 +299,45 @@ private final class FolderTraversal {
 
     private func checkCancellation() throws {
         if cancelled.withLock({ $0 }) { throw CancellationError() }
+    }
+
+    private struct DuplicateCandidate {
+        let url: URL
+        let metadata: stat
+
+        func matches(_ current: stat) -> Bool {
+            current.st_mode & S_IFMT == S_IFREG && current.st_nlink == 1
+                && current.st_flags & UInt32(SF_DATALESS) == 0
+                && current.st_dev == metadata.st_dev && current.st_ino == metadata.st_ino
+                && current.st_size == metadata.st_size
+                && current.st_birthtimespec.tv_sec == metadata.st_birthtimespec.tv_sec
+                && current.st_birthtimespec.tv_nsec == metadata.st_birthtimespec.tv_nsec
+                && current.st_mtimespec.tv_sec == metadata.st_mtimespec.tv_sec
+                && current.st_mtimespec.tv_nsec == metadata.st_mtimespec.tv_nsec
+                && current.st_ctimespec.tv_sec == metadata.st_ctimespec.tv_sec
+                && current.st_ctimespec.tv_nsec == metadata.st_ctimespec.tv_nsec
+        }
+    }
+
+    private func hashContents(of candidate: DuplicateCandidate) throws -> SHA256.Digest {
+        let fd = candidate.url.withUnsafeFileSystemRepresentation { path in
+            path.map { open($0, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC) } ?? -1
+        }
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        defer { try? file.close() }
+        var metadata = stat()
+        guard fstat(fd, &metadata) == 0, candidate.matches(metadata) else { throw CocoaError(.fileReadUnknown) }
+        var hash = SHA256()
+        while true {
+            try checkCancellation()
+            guard let data = try file.read(upToCount: 256 * 1024), !data.isEmpty else { break }
+            hash.update(data: data)
+        }
+        guard fstat(fd, &metadata) == 0, candidate.matches(metadata),
+            try candidate.matches(Self.metadata(of: candidate.url))
+        else { throw CocoaError(.fileReadUnknown) }
+        return hash.finalize()
     }
 
     private static func metadata(of url: URL) throws -> stat {

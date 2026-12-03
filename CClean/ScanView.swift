@@ -9,6 +9,8 @@ struct ScanView: View {
     @State private var showsFolderPicker = false
     @State private var showsSkips = false
     @State private var showsDiagnostics = false
+    @State private var showsOverview = false
+    @State private var showsDuplicates = false
     @State private var selection: URL?
     @State private var model: FolderScanModel
     @FocusState private var searchFocused: Bool
@@ -78,6 +80,16 @@ struct ScanView: View {
         .sheet(isPresented: $showsDiagnostics) {
             DiagnosticReportView(code: model.diagnosticCode)
         }
+        .sheet(isPresented: $showsOverview) {
+            ScanOverviewView(
+                folders: model.largestFolders, progress: model.report.progress,
+                previous: model.previousScan, reveal: reveal)
+        }
+        .sheet(isPresented: $showsDuplicates) {
+            if let folder = model.folder {
+                DuplicateReviewView(folder: folder, reveal: reveal)
+            }
+        }
         .onChange(of: model.searchText) { _, _ in selection = nil }
         .task {
             if let initialFolder, model.folder == nil { startScan(initialFolder) }
@@ -122,6 +134,16 @@ struct ScanView: View {
                 showSkips: { showsSkips = true }
             )
             Divider()
+            if case .finished = model.phase {
+                HStack {
+                    Button("Space Overview") { showsOverview = true }
+                    Button("Find Duplicates…") { showsDuplicates = true }
+                    Spacer()
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                Divider()
+            }
             if !model.report.entries.isEmpty {
                 resultControls(scanning: scanning)
                 Divider()

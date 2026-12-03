@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld files · %@ each": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлов: %1$lld · по %2$@"
+          }
+        }
+      }
+    },
     "Access Denied": {
       "localizations": {
         "ru": {
@@ -51,16 +61,6 @@
         }
       }
     },
-    "DirPrism": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DirPrism"
-          }
-        }
-      }
-    },
     "Can Move to Trash": {
       "localizations": {
         "ru": {
@@ -77,6 +77,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отменить сканирование"
+          }
+        }
+      }
+    },
+    "Change Since the Previous Scan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменение с предыдущего анализа"
+          }
+        }
+      }
+    },
+    "Checking File Contents…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка содержимого файлов…"
           }
         }
       }
@@ -147,6 +167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только в облаке"
+          }
+        }
+      }
+    },
+    "Comparison requires two complete scans of this folder.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сравнения нужны два полных анализа этой папки."
           }
         }
       }
@@ -251,6 +281,36 @@
         }
       }
     },
+    "DirPrism": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DirPrism"
+          }
+        }
+      }
+    },
+    "DirPrism compares file contents. Review the locations in Finder before deciding what to keep.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DirPrism сравнивает содержимое файлов. Посмотри их расположение в Finder, прежде чем решать, что оставить."
+          }
+        }
+      }
+    },
+    "Duplicate Files": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дубликаты файлов"
+          }
+        }
+      }
+    },
     "Each hard link counts as a separate path. Logical size may exceed disk usage.": {
       "localizations": {
         "ru": {
@@ -277,6 +337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Учтено файлов"
+          }
+        }
+      }
+    },
+    "Find Duplicates…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти дубликаты…"
           }
         }
       }
@@ -321,6 +391,16 @@
         }
       }
     },
+    "Hard-link paths skipped: %lld. Cloud items skipped: %lld.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено путей с жёсткими ссылками: %1$lld. Пропущено облачных элементов: %2$lld."
+          }
+        }
+      }
+    },
     "Included in the size report. The scan only reads file information.": {
       "localizations": {
         "ru": {
@@ -351,12 +431,32 @@
         }
       }
     },
+    "Items that could not be verified: %lld.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить элементов: %lld."
+          }
+        }
+      }
+    },
     "Largest First": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сначала крупные"
+          }
+        }
+      }
+    },
+    "Largest Folders": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крупнейшие папки"
           }
         }
       }
@@ -387,6 +487,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Логический размер"
+          }
+        }
+      }
+    },
+    "Logical size decreased by %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логический размер уменьшился на %@."
+          }
+        }
+      }
+    },
+    "Logical size did not change.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логический размер не изменился."
+          }
+        }
+      }
+    },
+    "Logical size increased by %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логический размер вырос на %@."
           }
         }
       }
@@ -467,6 +597,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "По правилам очистки происхождение элемента не подтверждено."
+          }
+        }
+      }
+    },
+    "No folders were counted.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В отчёте нет папок с рассчитанным размером."
+          }
+        }
+      }
+    },
+    "No matching contents found.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одинаковые по содержимому файлы не найдены."
           }
         }
       }
@@ -897,6 +1047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сортировка"
+          }
+        }
+      }
+    },
+    "Space Overview": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор места"
           }
         }
       }
