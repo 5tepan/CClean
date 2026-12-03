@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct CCleanApp: App {
     var body: some Scene {
-        Window("CClean", id: "main") {
+        Window("DirPrism", id: "main") {
             analyzer
                 .frame(minWidth: 850, minHeight: 510)
         }

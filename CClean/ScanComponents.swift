@@ -331,7 +331,7 @@ struct DiagnosticReportView: View {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
         let os = ProcessInfo.processInfo.operatingSystemVersion
         return """
-            CClean \(version) (\(build))
+            DirPrism \(version) (\(build))
             macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)
             Diagnostic code: \(code?.rawValue ?? "none")
             """

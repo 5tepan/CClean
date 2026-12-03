@@ -1,4 +1,4 @@
-# Contributing to CClean
+# Contributing to DirPrism
 
 Reports and pull requests in English or Russian are welcome.
 
@@ -7,4 +7,4 @@ Reports and pull requests in English or Russian are welcome.
 - Discuss changes to file access, cleanup rules, or recovery before implementing them. Use disposable files in a temporary directory when testing file operations.
 - Keep pull requests focused and include what you checked.
 
-Open `CClean.xcodeproj` in Xcode and run the **CClean** scheme. Check formatting with `xcrun swift format lint --strict --recursive CClean`.
+Open `CClean.xcodeproj` in Xcode and run the **CClean** scheme. Check formatting with `xcrun swift format lint --strict --recursive DirPrism`.

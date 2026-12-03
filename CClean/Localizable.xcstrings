@@ -51,12 +51,12 @@
         }
       }
     },
-    "CClean": {
+    "DirPrism": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "CClean"
+            "value": "DirPrism"
           }
         }
       }

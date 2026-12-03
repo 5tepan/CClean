@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-12-03
+
+- Published the first Apple silicon build as DirPrism. The app analyzes selected folders with read-only access.
 
 - Added local folder analysis with progressive results, cancellation, search, and Finder integration.
 - Added explanations for skipped items and incomplete results.

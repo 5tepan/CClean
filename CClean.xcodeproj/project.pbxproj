@@ -61,7 +61,7 @@
 		98C9A648E18AEBF5291B8511 /* SearchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SearchTests.swift; sourceTree = "<group>"; };
 		9FF62FA81BF74247BF551D30 /* CleanupLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupLabView.swift; sourceTree = "<group>"; };
 		A006E61D6FCE4EB88C3C1931 /* CleanupLab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupLab.swift; sourceTree = "<group>"; };
-		A1F76DF9C4298E986687BA73 /* CClean.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1F76DF9C4298E986687BA73 /* DirPrism.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DirPrism.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A75D783CCE2C82D11F5FC151 /* LabTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LabTests.swift; sourceTree = "<group>"; };
 		BB1B89FD334B4425991BC07D /* ScanComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanComponents.swift; sourceTree = "<group>"; };
 		FB95DF39AF106290275BB377 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
@@ -151,7 +151,7 @@
 		F0A3FD1C2B02D8AA6DB877BA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A1F76DF9C4298E986687BA73 /* CClean.app */,
+				A1F76DF9C4298E986687BA73 /* DirPrism.app */,
 				765CF9C1A74D5A62E67F1167 /* CCleanTests.xctest */,
 				FBF7F9E0E35B7763A45D08C7 /* CCleanUITests.xctest */,
 			);
@@ -181,8 +181,8 @@
 			dependencies = (
 			);
 			name = CClean;
-			productName = CClean;
-			productReference = A1F76DF9C4298E986687BA73 /* CClean.app */;
+			productName = DirPrism;
+			productReference = A1F76DF9C4298E986687BA73 /* DirPrism.app */;
 			productType = "com.apple.product-type.application";
 		};
 		B0FCB27DF2D7563D2B9D83E9 /* CCleanTests */ = {
