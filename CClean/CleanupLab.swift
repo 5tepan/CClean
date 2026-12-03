@@ -57,7 +57,7 @@
             }
 
             enum Reason: String, Codable, Sendable {
-                case changed, access, transfer, missingReceipt, sourceIntact
+                case changed, access, transfer, missingReceipt, sourceIntact, excluded
 
                 var title: LocalizedStringResource {
                     switch self {
@@ -66,6 +66,7 @@
                     case .transfer: "The Trash operation failed."
                     case .missingReceipt: "The move could not be confirmed."
                     case .sourceIntact: "The original sample is still present."
+                    case .excluded: "You excluded this sample from cleanup."
                     }
                 }
             }
@@ -92,7 +93,7 @@
                 switch self {
                 case .unavailable: String(localized: "The private lab folder is unavailable.")
                 case .alreadyRun: String(localized: "Scan the samples again before confirming another move.")
-                case .noSamples: String(localized: "Select at least one current sample.")
+                case .noSamples: String(localized: "Select at least one sample that is not excluded.")
                 case .journalVersion: String(localized: "This history file uses an unsupported format.")
                 }
             }
@@ -134,12 +135,31 @@
             }
         }
 
-        func prepare(selection: Set<UUID>, from samples: [Sample]) throws -> Plan {
-            var seen = Set<UUID>()
-            let items = samples.filter { selection.contains($0.id) && seen.insert($0.id).inserted }
-            // Only single-component file names can be derived from these identifiers.
-            guard !items.isEmpty else { throw Failure.noSamples }
-            return Plan(id: UUID(), items: items)
+        func exclusions() async throws -> Set<UUID> {
+            try await onWorker { try withStore { try $0.exclusions() } }
+        }
+
+        func setExcluded(_ sample: Sample, to isExcluded: Bool) async throws -> Set<UUID> {
+            try await onWorker {
+                try withStore { store in
+                    var excluded = try store.exclusions()
+                    if isExcluded { excluded.insert(sample.id) } else { excluded.remove(sample.id) }
+                    try store.saveExclusions(excluded)
+                    return excluded
+                }
+            }
+        }
+
+        func prepare(selection: Set<UUID>, from samples: [Sample]) async throws -> Plan {
+            try await onWorker {
+                try withStore { store in
+                    let allowedSelection = selection.subtracting(try store.exclusions())
+                    var seen = Set<UUID>()
+                    let items = samples.filter { allowedSelection.contains($0.id) && seen.insert($0.id).inserted }
+                    guard !items.isEmpty else { throw Failure.noSamples }
+                    return Plan(id: UUID(), items: items)
+                }
+            }
         }
 
         func execute(_ plan: Plan) async throws -> Record {
@@ -185,6 +205,7 @@
 
         private func execute(_ plan: Plan, store: Store, isCancelled: () -> Bool) throws -> Record {
             if try store.containsRecord(plan.id) { throw Failure.alreadyRun }
+            let excluded = try store.exclusions()
             var record = Record(id: plan.id, started: .now, version: 1, items: plan.items.map { .init(sample: $0) })
             try store.save(record)
 
@@ -197,6 +218,12 @@
                     break
                 }
 
+                if excluded.contains(record.items[index].id) {
+                    record.items[index].state = .skipped
+                    record.items[index].reason = .excluded
+                    try store.save(record)
+                    continue
+                }
                 record.items[index].state = .moving
                 try store.save(record)
                 if isCancelled() {
@@ -338,26 +365,43 @@
             try JSONEncoder().encode(record).write(to: url, options: .atomic)
         }
 
+        func exclusions() throws -> Set<UUID> {
+            guard let data = try readControlledFile("ExcludedSamples.json") else { return [] }
+            return try JSONDecoder().decode(Set<UUID>.self, from: data)
+        }
+
+        func saveExclusions(_ excluded: Set<UUID>) throws {
+            let data = try JSONEncoder().encode(excluded)
+            guard data.count <= 65_536 else { throw CleanupLab.Failure.unavailable }
+            try data.write(to: root.appending(path: "ExcludedSamples.json"), options: .atomic)
+        }
+
         func records() throws -> [CleanupLab.Record] {
             let names = try FileManager.default.contentsOfDirectory(atPath: root.path)
             let records = try names.compactMap { name -> CleanupLab.Record? in
                 guard name.hasSuffix(".json"), let id = UUID(uuidString: String(name.dropLast(5))),
                     name == recordName(id)
                 else { return nil }
-                let fd = openat(rootFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
-                guard fd >= 0 else { throw CleanupLab.Failure.unavailable }
-                let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-                var value = stat()
-                guard fstat(fd, &value) == 0, value.st_mode & S_IFMT == S_IFREG, value.st_uid == geteuid(),
-                    value.st_nlink == 1, value.st_size <= 65_536
-                else { throw CleanupLab.Failure.unavailable }
-                let data = try file.read(upToCount: 65_537) ?? Data()
-                guard data.count <= 65_536 else { throw CleanupLab.Failure.unavailable }
+                guard let data = try readControlledFile(name) else { throw CleanupLab.Failure.unavailable }
                 let record = try JSONDecoder().decode(CleanupLab.Record.self, from: data)
                 guard record.version == 1, record.id == id else { throw CleanupLab.Failure.journalVersion }
                 return record
             }
             return records.sorted { $0.started > $1.started }
+        }
+
+        private func readControlledFile(_ name: String) throws -> Data? {
+            let fd = openat(rootFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+            if fd < 0 && errno == ENOENT { return nil }
+            guard fd >= 0 else { throw CleanupLab.Failure.unavailable }
+            let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+            var value = stat()
+            guard fstat(fd, &value) == 0, value.st_mode & S_IFMT == S_IFREG, value.st_uid == geteuid(),
+                value.st_nlink == 1, value.st_size <= 65_536
+            else { throw CleanupLab.Failure.unavailable }
+            let data = try file.read(upToCount: 65_537) ?? Data()
+            guard data.count <= 65_536 else { throw CleanupLab.Failure.unavailable }
+            return data
         }
 
         private func recordName(_ id: UUID) -> String { "\(id.uuidString).json" }

@@ -264,6 +264,10 @@ struct CleanupAssessmentView: View {
                 Text(context)
                     .foregroundStyle(.secondary)
             }
+            if let recoveryCost = assessment.recoveryCost {
+                Text(recoveryCost)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

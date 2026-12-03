@@ -21,6 +21,16 @@
         }
       }
     },
+    "Allow in Cleanup": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть в очистку"
+          }
+        }
+      }
+    },
     "An app or process is using this item.": {
       "localizations": {
         "ru": {
@@ -317,6 +327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Жёсткие ссылки учтены по путям. Логический размер может превышать занятое место."
+          }
+        }
+      }
+    },
+    "Exclude from Cleanup": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исключить из очистки"
           }
         }
       }
@@ -921,6 +941,16 @@
         }
       }
     },
+    "Select at least one sample that is not excluded.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбери хотя бы один образец, который не исключён."
+          }
+        }
+      }
+    },
     "Selected Items": {
       "localizations": {
         "ru": {
@@ -1107,6 +1137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Остановка…"
+          }
+        }
+      }
+    },
+    "SwiftPM may need to download dependencies again. Offline builds may fail until then.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SwiftPM может заново скачать зависимости. Без интернета сборка может не запуститься, пока зависимости не загружены."
           }
         }
       }
@@ -1361,6 +1401,16 @@
         }
       }
     },
+    "This path resembles the SwiftPM repository cache. Its contents are not approved for cleanup.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Путь похож на кэш репозиториев SwiftPM. Перенос его содержимого не разрешён."
+          }
+        }
+      }
+    },
     "This sample is a temporary preview that can be recreated.": {
       "localizations": {
         "ru": {
@@ -1461,6 +1511,16 @@
         }
       }
     },
+    "Xcode recompiles cached modules. The next build may take longer.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode заново скомпилирует модули. Следующая сборка может занять больше времени."
+          }
+        }
+      }
+    },
     "Xcode will rebuild this cache. The next build may take longer.": {
       "localizations": {
         "ru": {
@@ -1477,6 +1537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xcode пересоздаст индекс. Пока он строится, поиск и автодополнение могут работать с ограничениями."
+          }
+        }
+      }
+    },
+    "You excluded this sample from cleanup.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот образец исключён из очистки."
           }
         }
       }

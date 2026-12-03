@@ -7,6 +7,7 @@
         private let lab = CleanupLab()
         @State private var samples: [CleanupLab.Sample] = []
         @State private var selection: Set<UUID> = []
+        @State private var excluded: Set<UUID> = []
         @State private var plan: CleanupLab.Plan?
         @State private var records: [CleanupLab.Record] = []
         @State private var work: Task<Void, Never>?
@@ -35,17 +36,26 @@
                 }
 
                 List(samples) { sample in
-                    Toggle(
-                        isOn: Binding(
-                            get: { selection.contains(sample.id) },
-                            set: { selected in
-                                if selected { selection.insert(sample.id) } else { selection.remove(sample.id) }
-                            }
-                        )
-                    ) {
-                        Text(verbatim: sample.name)
+                    HStack {
+                        Toggle(
+                            isOn: Binding(
+                                get: { selection.contains(sample.id) },
+                                set: { selected in
+                                    if selected { selection.insert(sample.id) } else { selection.remove(sample.id) }
+                                }
+                            )
+                        ) {
+                            Text(verbatim: sample.name)
+                        }
+                        .toggleStyle(.checkbox)
+                        .disabled(excluded.contains(sample.id))
+                        Spacer()
+                        if excluded.contains(sample.id) {
+                            Button("Allow in Cleanup") { setExcluded(sample, to: false) }
+                        } else {
+                            Button("Exclude from Cleanup") { setExcluded(sample, to: true) }
+                        }
                     }
-                    .toggleStyle(.checkbox)
                 }
                 .frame(minHeight: 75, idealHeight: 100, maxHeight: 125)
                 .disabled(work != nil)
@@ -62,15 +72,9 @@
                         }
                     }
                     Spacer()
-                    Button("Review Selection") {
-                        do {
-                            plan = try lab.prepare(selection: selection, from: samples)
-                        } catch {
-                            self.error = error.localizedDescription
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(selection.isEmpty || work != nil)
+                    Button("Review Selection", action: prepare)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(selection.isEmpty || work != nil)
                 }
 
                 Divider()
@@ -145,10 +149,42 @@
                 defer { work = nil }
                 do {
                     records = try await lab.history()
+                    excluded = try await lab.exclusions()
                     if newSamples {
                         let created = try await lab.makeSamples()
                         samples.append(contentsOf: created)
                     }
+                } catch {
+                    self.error = error.localizedDescription
+                }
+            }
+        }
+
+        private func prepare() {
+            guard work == nil else { return }
+            error = nil
+            work = Task {
+                defer { work = nil }
+                do {
+                    plan = try await lab.prepare(selection: selection, from: samples)
+                } catch {
+                    self.error = error.localizedDescription
+                    if let current = try? await lab.exclusions() {
+                        excluded = current
+                        selection.subtract(current)
+                    }
+                }
+            }
+        }
+
+        private func setExcluded(_ sample: CleanupLab.Sample, to value: Bool) {
+            guard work == nil else { return }
+            error = nil
+            work = Task {
+                defer { work = nil }
+                do {
+                    excluded = try await lab.setExcluded(sample, to: value)
+                    selection.subtract(excluded)
                 } catch {
                     self.error = error.localizedDescription
                 }

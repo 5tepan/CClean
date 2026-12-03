@@ -3,6 +3,8 @@ import Foundation
 struct CleanupRule: Sendable {
     enum Scope: Sendable {
         case xcodeDerivedData(projectChild: String)
+        case xcodeModuleCache
+        case swiftPMRepositoryCache
         #if DEBUG
             case demoScratchFile
         #endif
@@ -13,6 +15,10 @@ struct CleanupRule: Sendable {
                 relativePath.count == 6
                     && relativePath.starts(with: ["Library", "Developer", "Xcode", "DerivedData"])
                     && relativePath.last == Substring(projectChild)
+            case .xcodeModuleCache:
+                relativePath.elementsEqual(["Library", "Developer", "Xcode", "DerivedData", "ModuleCache.noindex"])
+            case .swiftPMRepositoryCache:
+                relativePath.elementsEqual(["Library", "Caches", "org.swift.swiftpm", "repositories"])
             #if DEBUG
                 case .demoScratchFile:
                     relativePath.elementsEqual(["Library", "Caches", "CCleanDemo", "preview.tmp"])
@@ -101,13 +107,20 @@ enum CleanupAssessment: Sendable {
     var additionalContext: LocalizedStringResource? {
         guard case .viewOnly(_, let rule?) = self else { return nil }
         switch rule.scope {
-        case .xcodeDerivedData:
+        case .xcodeDerivedData, .xcodeModuleCache:
             return "This path resembles an Xcode cache. Its contents are not approved for cleanup."
+        case .swiftPMRepositoryCache:
+            return "This path resembles the SwiftPM repository cache. Its contents are not approved for cleanup."
         #if DEBUG
             case .demoScratchFile:
                 return nil
         #endif
         }
+    }
+
+    var recoveryCost: LocalizedStringResource? {
+        guard case .viewOnly(_, let rule?) = self else { return nil }
+        return rule.explanation
     }
 
     var canReview: Bool {
@@ -155,6 +168,22 @@ enum CleanupPolicy {
             category: .folder,
             risk: .needsAttention,
             explanation: "Xcode will recreate the index. Search and completion may be limited while it works."
+        ),
+        CleanupRule(
+            id: "xcode.module-cache",
+            version: 1,
+            scope: .xcodeModuleCache,
+            category: .folder,
+            risk: .needsAttention,
+            explanation: "Xcode recompiles cached modules. The next build may take longer."
+        ),
+        CleanupRule(
+            id: "swiftpm.repository-cache",
+            version: 1,
+            scope: .swiftPMRepositoryCache,
+            category: .folder,
+            risk: .needsAttention,
+            explanation: "SwiftPM may need to download dependencies again. Offline builds may fail until then."
         ),
     ]
 

@@ -7,9 +7,9 @@ struct LabTests {
         try await withFixture { lab, _ in
             let samples = try await lab.makeSamples()
             let chosen = samples[1]
-            let plan = try lab.prepare(selection: [chosen.id, UUID()], from: samples + samples)
+            let plan = try await lab.prepare(selection: [chosen.id, UUID()], from: samples + samples)
             #expect(plan.items.map(\.id) == [chosen.id])
-            #expect(throws: CleanupLab.Failure.noSamples) { try lab.prepare(selection: [], from: samples) }
+            await #expect(throws: CleanupLab.Failure.noSamples) { try await lab.prepare(selection: [], from: samples) }
         }
     }
 
@@ -17,7 +17,7 @@ struct LabTests {
     func renamedAndReplacedSourcesAreSkippedWithoutTouchingOtherFiles() async throws {
         try await withFixture { lab, _ in
             let samples = try await lab.makeSamples()
-            let plan = try lab.prepare(selection: Set(samples.map(\.id)), from: samples)
+            let plan = try await lab.prepare(selection: Set(samples.map(\.id)), from: samples)
             let first = lab.samplesFolder.appending(path: samples[0].name)
             let second = lab.samplesFolder.appending(path: samples[1].name)
             let relocated = lab.samplesFolder.appending(path: "renamed.txt")
@@ -41,7 +41,7 @@ struct LabTests {
             try Data("keep".utf8).write(to: outside)
             try FileManager.default.removeItem(at: source)
             try FileManager.default.createSymbolicLink(at: source, withDestinationURL: outside)
-            let plan = try lab.prepare(selection: [sample.id], from: [sample])
+            let plan = try await lab.prepare(selection: [sample.id], from: [sample])
             let record = try await lab.execute(plan)
             #expect(record.items.first?.reason == .changed)
             #expect(try Data(contentsOf: outside) == Data("keep".utf8))
@@ -53,7 +53,7 @@ struct LabTests {
     func writeAccessRevokedAfterReviewLeavesSampleInPlace() async throws {
         try await withFixture { lab, _ in
             let sample = try await lab.makeSamples()[0]
-            let plan = try lab.prepare(selection: [sample.id], from: [sample])
+            let plan = try await lab.prepare(selection: [sample.id], from: [sample])
             try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: lab.samplesFolder.path)
             defer {
                 try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: lab.samplesFolder.path)
@@ -69,7 +69,7 @@ struct LabTests {
     func cancellationIsPersistedAndPlanCannotReplay() async throws {
         try await withFixture { lab, _ in
             let samples = try await lab.makeSamples()
-            let plan = try lab.prepare(selection: Set(samples.map(\.id)), from: samples)
+            let plan = try await lab.prepare(selection: Set(samples.map(\.id)), from: samples)
             let attempt = Task {
                 try? await Task.sleep(for: .seconds(1))
                 return try await lab.execute(plan)
@@ -111,7 +111,7 @@ struct LabTests {
     func concurrentAttemptsOnlyRecordOneExecutionPerPlan() async throws {
         try await withFixture { lab, _ in
             let sample = try await lab.makeSamples()[0]
-            let plan = try lab.prepare(selection: [sample.id], from: [sample])
+            let plan = try await lab.prepare(selection: [sample.id], from: [sample])
             let path = lab.samplesFolder.appending(path: sample.name)
             try Data("changed".utf8).write(to: path)
             async let first = try? lab.execute(plan)
