@@ -15,7 +15,7 @@ The deployment target is macOS 14. Runtime checks so far used Apple Silicon on m
 
 ## Install on your Mac
 
-Download **DirPrism-0.1.0-macos-arm64.zip** from [GitHub Releases](https://github.com/5tepan/CClean/releases/tag/v0.1.0). This build is for Macs with Apple silicon.
+Download the **macOS arm64 ZIP** from the [latest GitHub release](https://github.com/5tepan/CClean/releases/latest). This build is for Macs with Apple silicon.
 
 **Before downloading.** We publish DirPrism directly on GitHub. The build has no Apple-issued developer signature and has not been submitted to Apple's software check for distribution. On first launch, your Mac may ask you to decide whether you trust this copy.
 

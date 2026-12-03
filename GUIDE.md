@@ -2,7 +2,7 @@
 
 *English · [Русский](GUIDE.ru.md)*
 
-These features were added after version 0.1.0 and are available when you build the current source.
+These features are available in DirPrism 0.2.0 and later.
 
 ## Folder analysis
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-03
 
 - Added a largest-folder overview, comparison with a prior complete scan, and read-only duplicate checking by file contents.
 - Recognize the Xcode module cache and SwiftPM repository cache in the analyzer and explain their recovery cost. The Debug Trash lab applies saved sample exclusions during review and transfer.
