@@ -2,20 +2,9 @@
     import SwiftUI
 
     struct CleanupDemoView: View {
-        private static let candidates = [
-            CleanupExample(
-                name: "Atlas / Build",
-                path: "/Users/demo/Library/Developer/Xcode/DerivedData/Atlas-demo/Build",
-                bytes: 860_000_000,
-                warning: "Xcode will rebuild this cache. The next build may take longer."
-            ),
-            CleanupExample(
-                name: "Maple / Index",
-                path: "/Users/demo/Library/Developer/Xcode/DerivedData/Maple-demo/Index.noindex",
-                bytes: 230_000_000,
-                warning: "Xcode will recreate the index. Search and completion may be limited while it works."
-            ),
-        ]
+        private var reviewed: [CleanupExample] {
+            CleanupExample.samples.filter { selected.contains($0.id) && $0.assessment.canReview }
+        }
 
         @State private var selected: Set<String> = []
         @State private var keyboardChoice: String?
@@ -30,21 +19,28 @@
                 Text("Practice with sample items. This demo leaves all files on your Mac in place.")
                     .foregroundStyle(.secondary)
 
-                List(Self.candidates, selection: $keyboardChoice) { candidate in
+                List(CleanupExample.samples, selection: $keyboardChoice) { candidate in
                     VStack(alignment: .leading, spacing: 7) {
-                        Toggle(isOn: selectedBinding(for: candidate.id)) {
+                        if candidate.assessment.canReview {
+                            Toggle(isOn: selectedBinding(for: candidate.id)) {
+                                Text(verbatim: candidate.name).fontWeight(.semibold)
+                            }
+                            .toggleStyle(.checkbox)
+                        } else {
                             Text(verbatim: candidate.name).fontWeight(.semibold)
                         }
-                        .toggleStyle(.checkbox)
                         Text(verbatim: candidate.path)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
+                        CleanupAssessmentView(assessment: candidate.assessment)
                     }
                     .padding(.vertical, 6)
                 }
                 .onKeyPress(.space) {
-                    guard let keyboardChoice else { return .ignored }
+                    guard let keyboardChoice,
+                        CleanupExample.samples.contains(where: { $0.id == keyboardChoice && $0.assessment.canReview })
+                    else { return .ignored }
                     selectedBinding(for: keyboardChoice).wrappedValue.toggle()
                     return .handled
                 }
@@ -56,13 +52,13 @@
                     Spacer()
                     Button("Review Selection") { showsReview = true }
                         .buttonStyle(.borderedProminent)
-                        .disabled(selected.isEmpty)
+                        .disabled(reviewed.isEmpty)
                         .keyboardShortcut(.defaultAction)
                 }
             }
             .padding(24)
             .sheet(isPresented: $showsReview) {
-                CleanupReviewView(items: Self.candidates.filter { selected.contains($0.id) }) {
+                CleanupReviewView(items: reviewed) {
                     showsReview = false
                     selected = []
                     didSimulate = true
@@ -80,12 +76,60 @@
         }
     }
 
-    private struct CleanupExample: Identifiable {
+    private struct CleanupExample: Identifiable, Sendable {
+        static let build = CleanupExample(
+            name: "Atlas / Build",
+            relativePath: "Library/Developer/Xcode/DerivedData/Atlas-demo/Build",
+            category: .folder,
+            bytes: 860_000_000
+        )
+
+        static let samples = [
+            build,
+            CleanupExample(
+                name: "Maple / Index",
+                relativePath: "Library/Developer/Xcode/DerivedData/Maple-demo/Index.noindex",
+                category: .folder,
+                bytes: 230_000_000
+            ),
+            CleanupExample(
+                name: "preview.tmp",
+                relativePath: "Library/Caches/CCleanDemo/preview.tmp",
+                category: .file,
+                bytes: 8_000_000
+            ),
+            CleanupExample(
+                name: "project-notes.txt",
+                relativePath: "Documents/project-notes.txt",
+                category: .file,
+                bytes: 1_200
+            ),
+        ]
+
+        private static let home = URL(filePath: "/Users/demo", directoryHint: .isDirectory)
+
         var id: String { path }
         let name: String
         let path: String
         let bytes: Int64
-        let warning: LocalizedStringResource
+        let assessment: CleanupAssessment
+
+        init(name: String, relativePath: String, category: ScanReport.Entry.Category, bytes: Int64) {
+            let item = Self.home.appending(path: relativePath)
+            self.name = name
+            self.path = item.path(percentEncoded: false)
+            self.bytes = bytes
+            // The demo supplies synthetic facts and has no access to the paths it displays.
+            assessment = CleanupPolicy.assessDemo(
+                .init(url: item, category: category, bytes: bytes, status: .counted),
+                within: Self.home,
+                home: Self.home,
+                evidence: .init(
+                    reportComplete: true, writeAccessConfirmed: true, scope: .verifiedLocal,
+                    identity: .unchanged, activity: .idle, ownershipConfirmed: true, contentsConfirmed: true
+                )
+            )
+        }
     }
 
     private struct CleanupReviewView: View {
@@ -115,11 +159,7 @@
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
-                        Label {
-                            Text(item.warning)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle")
-                        }
+                        CleanupAssessmentView(assessment: item.assessment)
                     }
                     .padding(.vertical, 8)
                 }
@@ -176,24 +216,19 @@
                     reveal: { _ in }
                 )
                 .frame(minWidth: 570)
-                ScanDetailsView(entry: selected, reveal: { _ in })
-                    .frame(minWidth: 240, idealWidth: 280)
+                ScanDetailsView(
+                    entry: selected,
+                    assessment: CleanupPolicy.assess(
+                        selected, within: root, home: nil, evidence: .init(reportComplete: false)),
+                    reveal: { _ in }
+                )
+                .frame(minWidth: 240, idealWidth: 280)
             }
         }
         .frame(width: 980, height: 620)
     }
 
     #Preview("Cleanup Review") {
-        CleanupReviewView(
-            items: [
-                CleanupExample(
-                    name: "Atlas / Build",
-                    path: "/Users/demo/Library/Developer/Xcode/DerivedData/Atlas-demo/Build",
-                    bytes: 860_000_000,
-                    warning: "Xcode will rebuild this cache. The next build may take longer."
-                )
-            ],
-            simulate: {}
-        )
+        CleanupReviewView(items: [CleanupExample.build], simulate: {})
     }
 #endif

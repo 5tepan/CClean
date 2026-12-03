@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct ScanView: View {
+    private static let home = FileManager.default.homeDirectory(forUser: NSUserName())
+
     @State private var showsFolderPicker = false
     @State private var showsSkips = false
     @State private var selection: URL?
@@ -186,7 +188,18 @@ struct ScanView: View {
     }
 
     private var results: some View {
-        HSplitView {
+        let entry = selection.flatMap { id in model.report.entries.first { $0.id == id } }
+        let assessment: CleanupAssessment?
+        if let entry, let folder = model.folder {
+            let reportComplete =
+                if case .finished = model.phase { model.report.progress.incompleteCount == 0 } else { false }
+            assessment = CleanupPolicy.assess(
+                entry, within: folder, home: Self.home, evidence: .init(reportComplete: reportComplete))
+        } else {
+            assessment = nil
+        }
+
+        return HSplitView {
             Group {
                 if model.visibleEntries.isEmpty {
                     if model.isSearching {
@@ -200,11 +213,8 @@ struct ScanView: View {
             }
             .frame(minWidth: 570, maxWidth: .infinity, maxHeight: .infinity)
 
-            ScanDetailsView(
-                entry: selection.flatMap { id in model.report.entries.first { $0.id == id } },
-                reveal: reveal
-            )
-            .frame(minWidth: 240, idealWidth: 275, maxWidth: 340, maxHeight: .infinity)
+            ScanDetailsView(entry: entry, assessment: assessment, reveal: reveal)
+                .frame(minWidth: 240, idealWidth: 275, maxWidth: 340, maxHeight: .infinity)
         }
     }
 

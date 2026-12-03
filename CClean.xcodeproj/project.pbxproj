@@ -16,6 +16,7 @@
 		1EBACD21F9B3490CAEAB986A /* DesignPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0797EEB82EC048A9843F01EE /* DesignPreviews.swift */; };
 		A63AC7056338476D80D8AC26 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6566828BDDEF42F396FF7473 /* Localizable.xcstrings */; };
 		CC47B6545B2542C293E06525 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */; };
+		5ED3F3CC2F87425AB813AB21 /* CleanupPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 		0797EEB82EC048A9843F01EE /* DesignPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviews.swift; sourceTree = "<group>"; };
 		6566828BDDEF42F396FF7473 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupPolicy.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -51,6 +53,7 @@
 				3AF8D9075A0D4DF29E35A541 /* ScanReport.swift */,
 				3C662B8307564B64B53121BC /* ScanView.swift */,
 				BB1B89FD334B4425991BC07D /* ScanComponents.swift */,
+				6AB1740C949B4C0BBA427904 /* CleanupPolicy.swift */,
 				0797EEB82EC048A9843F01EE /* DesignPreviews.swift */,
 				6566828BDDEF42F396FF7473 /* Localizable.xcstrings */,
 				40ED6B5923F64E98AC7C1BEE /* Assets.xcassets */,
@@ -141,6 +144,7 @@
 				61A05E217FD047DFA3C6C7AF /* ScanReport.swift in Sources */,
 				340286FBE7D7473EB658B0B1 /* ScanView.swift in Sources */,
 				56C960430E494F22BA34F938 /* ScanComponents.swift in Sources */,
+				5ED3F3CC2F87425AB813AB21 /* CleanupPolicy.swift in Sources */,
 				1EBACD21F9B3490CAEAB986A /* DesignPreviews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

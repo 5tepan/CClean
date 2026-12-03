@@ -168,6 +168,7 @@ struct ScanDetailsView: View {
     @Environment(\.locale) private var locale
 
     let entry: ScanReport.Entry?
+    let assessment: CleanupAssessment?
     let reveal: (URL) -> Void
 
     var body: some View {
@@ -210,6 +211,11 @@ struct ScanDetailsView: View {
                             }
                         }
 
+                        if let assessment {
+                            Divider()
+                            CleanupAssessmentView(assessment: assessment)
+                        }
+
                         Button {
                             reveal(entry.url)
                         } label: {
@@ -239,6 +245,26 @@ struct ScanDetailsView: View {
             value.textSelection(.enabled)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct CleanupAssessmentView: View {
+    let assessment: CleanupAssessment
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text(assessment.status.title).fontWeight(.semibold)
+            } icon: {
+                Image(systemName: assessment.status.symbol)
+            }
+            Text(assessment.explanation)
+                .foregroundStyle(.secondary)
+            if let context = assessment.additionalContext {
+                Text(context)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 }
 

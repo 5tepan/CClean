@@ -11,6 +11,16 @@
         }
       }
     },
+    "An app or process is using this item.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот элемент используется приложением или процессом."
+          }
+        }
+      }
+    },
     "Another Volume": {
       "localizations": {
         "ru": {
@@ -51,6 +61,16 @@
         }
       }
     },
+    "Can Move to Trash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно переместить"
+          }
+        }
+      }
+    },
     "Cancel Scan": {
       "localizations": {
         "ru": {
@@ -87,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Демонстрация очистки"
+          }
+        }
+      }
+    },
+    "Cleanup rules do not support this item type.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правила очистки не поддерживают этот тип элемента."
           }
         }
       }
@@ -251,6 +281,16 @@
         }
       }
     },
+    "It is unclear whether an app or process is using this item.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить, что элемент сейчас свободен."
+          }
+        }
+      }
+    },
     "Largest First": {
       "localizations": {
         "ru": {
@@ -311,6 +351,16 @@
         }
       }
     },
+    "Needs Attention": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужно внимание"
+          }
+        }
+      }
+    },
     "No Accessible Items": {
       "localizations": {
         "ru": {
@@ -341,6 +391,16 @@
         }
       }
     },
+    "No cleanup rule establishes where this item came from.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По правилам очистки происхождение элемента не подтверждено."
+          }
+        }
+      }
+    },
     "Open Cleanup Demo…": {
       "localizations": {
         "ru": {
@@ -367,6 +427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Учтено частично"
+          }
+        }
+      }
+    },
+    "Personal, app, and system data are excluded from cleanup.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личные данные, данные приложений и системные файлы исключены из очистки."
           }
         }
       }
@@ -671,6 +741,56 @@
         }
       }
     },
+    "The analyzer has read-only access. This item cannot be moved from here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анализатору доступно только чтение. Переместить элемент отсюда нельзя."
+          }
+        }
+      }
+    },
+    "The app that owns this data is unverified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не подтверждено, какому приложению принадлежат эти данные."
+          }
+        }
+      }
+    },
+    "The current item could not be matched to the scan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить, что это тот же элемент, что и при анализе."
+          }
+        }
+      }
+    },
+    "The item’s physical location inside the selected folder is unverified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фактическое расположение элемента внутри выбранной папки не подтверждено."
+          }
+        }
+      }
+    },
+    "The purpose of this folder’s contents is unverified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назначение содержимого папки не подтверждено."
+          }
+        }
+      }
+    },
     "The scan could not read this item's metadata.": {
       "localizations": {
         "ru": {
@@ -687,6 +807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "При анализе учитываются обычные файлы и папки."
+          }
+        }
+      }
+    },
+    "The scan is unfinished or some items could not be verified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анализ ещё не завершён или часть элементов не удалось проверить."
           }
         }
       }
@@ -741,12 +871,52 @@
         }
       }
     },
+    "This item changed after scanning.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Элемент изменился после анализа."
+          }
+        }
+      }
+    },
+    "This item is outside the selected folder.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Элемент находится за пределами выбранной папки."
+          }
+        }
+      }
+    },
     "This item is stored in the cloud. The scan does not download files.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Элемент хранится в облаке. Анализ не скачивает файлы."
+          }
+        }
+      }
+    },
+    "This path resembles an Xcode cache. Its contents are not approved for cleanup.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Путь похож на кэш Xcode. Содержимое не допущено к очистке."
+          }
+        }
+      }
+    },
+    "This sample is a temporary preview that can be recreated.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот пример представляет временный файл предпросмотра, который можно создать заново."
           }
         }
       }
@@ -807,6 +977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновление результатов"
+          }
+        }
+      }
+    },
+    "View Only": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только просмотр"
           }
         }
       }
